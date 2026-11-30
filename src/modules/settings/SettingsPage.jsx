@@ -1,0 +1,95 @@
+import { useRef, useState } from 'react'
+import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound, Puzzle } from 'lucide-react'
+import { Page, Card, Button, Field, Input, Toast, cx } from '../../components/ui.jsx'
+import { allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } from '../../core/modules.js'
+import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } from '../../core/storage.js'
+import { recordingSupported, speechToTextSupported } from '../agenda/recorder.js'
+
+function Switch({ on, onChange, disabled, label }) {
+  return (
+    <button role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}
+      className={cx('relative w-12 h-7 rounded-full transition shrink-0 disabled:opacity-40', on ? 'bg-maroon-700' : 'bg-sand-200')}>
+      <span className={cx('absolute top-1 size-5 rounded-full bg-white shadow transition-all', on ? 'start-6' : 'start-1')} />
+    </button>
+  )
+}
+
+export default function SettingsPage() {
+  const [toggles, setToggles] = useModuleToggles()
+  const [profile, setProfile] = useStore('core', 'profile', { name: '' })
+  const [toast, setToast] = useState('')
+  const [wipeArmed, setWipeArmed] = useState(false)
+  const fileRef = useRef()
+
+  const doExport = async () => {
+    const data = await exportBackup()
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
+    const a = document.createElement('a'); a.href = url; a.download = `yawmi-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+    setToast('تم تنزيل النسخة الاحتياطية ✓')
+  }
+  const doImport = async (file) => {
+    try { await importBackup(JSON.parse(await file.text())); setToast('تمت استعادة البيانات ✓') } catch (e) { setToast(`تعذّرت الاستعادة: ${e.message}`) }
+  }
+  const standalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone)
+
+  return (
+    <Page title="الإعدادات" subtitle="الأقسام، البيانات، والنسخ الاحتياطي" back="/" icon={Settings}>
+      <Card className="p-4 mb-4">
+        <Field label="اسمك (للترحيب)"><Input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} placeholder="مثال: هيل" /></Field>
+      </Card>
+
+      <h2 className="font-extrabold mb-2 flex items-center gap-1.5"><Puzzle size={18} />الأقسام (الإضافات)</h2>
+      <Card className="divide-y divide-sand-100 mb-4">
+        {allModules.filter((m) => !m.core).map((m) => (
+          <div key={m.id} className="flex items-center gap-3 p-3">
+            <span className="grid place-items-center size-10 rounded-xl text-white shrink-0" style={{ background: m.color }}><m.icon size={20} /></span>
+            <div className="flex-1 min-w-0">
+              <p className="font-extrabold">{m.title} <span className="text-[11px] text-ink/40 font-normal" dir="ltr">{m.id}</span></p>
+              <p className="text-xs text-ink/55 line-clamp-2">{m.description}</p>
+            </div>
+            <Switch label={`تفعيل ${m.title}`} on={isEnabled(m, toggles)} onChange={(v) => setToggles({ ...toggles, [m.id]: v })} />
+          </div>
+        ))}
+      </Card>
+
+      <h2 className="font-extrabold mb-2">بياناتك</h2>
+      <Card className="p-4 mb-4 space-y-2">
+        <p className="text-sm text-ink/60">كل بياناتك محفوظة على هذا الجهاز فقط (localStorage + IndexedDB) — بدون حساب وبدون خادم.</p>
+        <Button variant="soft" className="w-full" onClick={() => { const n = clearDemoData(); notifyAll(); setToast(n ? `حُذف ${n} عنصر تجريبي ✓` : 'لا توجد بيانات تجريبية') }}><FlaskConical size={17} />مسح البيانات التجريبية</Button>
+        <Button variant="outline" className="w-full" onClick={() => { writeJSON('core', 'seeded', {}); seedDemoData(); notifyAll(); setToast('أُعيدت البيانات التجريبية ✓') }}><FlaskConical size={17} />إعادة البيانات التجريبية</Button>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="outline" onClick={doExport}><Download size={17} />نسخة احتياطية</Button>
+          <Button variant="outline" onClick={() => fileRef.current?.click()}><Upload size={17} />استعادة</Button>
+        </div>
+        <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) doImport(f); e.target.value = '' }} />
+        <Button variant="danger" className="w-full" onClick={async () => { if (!wipeArmed) { setWipeArmed(true); setTimeout(() => setWipeArmed(false), 3000); return } await wipeAll(); writeJSON('core', 'seeded', Object.fromEntries(allModules.map((m) => [m.id, true]))); setWipeArmed(false); setToast('تم مسح كل البيانات') }}>
+          <Trash2 size={17} />{wipeArmed ? 'اضغط مرة ثانية للتأكيد' : 'مسح كل البيانات'}
+        </Button>
+      </Card>
+
+      <h2 className="font-extrabold mb-2 flex items-center gap-1.5"><Smartphone size={18} />التثبيت على الآيفون</h2>
+      <Card className="p-4 mb-4 text-sm leading-relaxed">
+        {standalone ? <p className="text-emerald-700 font-bold">✓ التطبيق مثبّت ويعمل من الشاشة الرئيسية.</p> : (
+          <ol className="list-decimal ps-5 space-y-1">
+            <li>افتح الرابط في <b>Safari</b>.</li>
+            <li>اضغط زر <b>المشاركة</b> (المربع والسهم).</li>
+            <li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».</li>
+          </ol>
+        )}
+        <p className="text-xs text-ink/50 mt-2">يعمل بدون إنترنت بعد أول فتح (ما عدا صور الخريطة غير المحفوظة).</p>
+      </Card>
+
+      <h2 className="font-extrabold mb-2 flex items-center gap-1.5"><KeyRound size={18} />دعم المتصفح والمفاتيح</h2>
+      <Card className="p-4 mb-4 text-sm space-y-1.5">
+        <p>🎙️ التسجيل الصوتي: <b>{recordingSupported() ? 'مدعوم' : 'غير مدعوم هنا'}</b></p>
+        <p>📝 تحويل الكلام لنص: <b>{speechToTextSupported() ? 'مدعوم (تجريبي)' : 'غير مدعوم هنا'}</b> — في آيفون قد لا يعمل داخل التطبيق المثبّت؛ الصوت يُحفظ دائمًا.</p>
+        <p>🗺️ الخريطة: OpenStreetMap — بدون مفتاح.</p>
+        <p>🔔 إشعارات الوثائق: <b>{typeof Notification !== 'undefined' ? 'مدعومة عند فتح التطبيق' : 'غير مدعومة هنا'}</b> — لا يوجد خادم Push، لذا التذكير المضمون عبر «تصدير للتقويم».</p>
+        <p className="text-ink/60">يحتاج مفتاح API: إعادة صياغة السيرة بالذكاء الاصطناعي (YOUR_API_KEY_HERE في src/modules/cv/ai.js)، البحث عن أماكن (Google Places)، فك روابط Google المختصرة، مزامنة سحابية بين الأجهزة، إشعارات Push بخادم، تحويل العملات، الطقس الدقيق للشنطة.</p>
+      </Card>
+      <p className="text-center text-xs text-ink/40 pb-4">يومي v1.0</p>
+      <Toast message={toast} onDone={() => setToast('')} />
+    </Page>
+  )
+}

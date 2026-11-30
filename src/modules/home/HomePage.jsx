@@ -1,0 +1,63 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Settings, FlaskConical, X } from 'lucide-react'
+import { IconButton, Button, Card } from '../../components/ui.jsx'
+import { useEnabledModules, clearDemoData, hasDemoData } from '../../core/modules.js'
+import { notifyAll, useStore } from '../../core/storage.js'
+import { fmtDate, fmtHijri, greeting } from '../../core/format.js'
+
+export const firstPath = (m) => `/${(m.routes[0]?.path || m.id).replace(/\/\*$/, '').replace(/\/:.*$/, '')}`
+
+export default function HomePage() {
+  const modules = useEnabledModules()
+  const [profile] = useStore('core', 'profile', { name: '' })
+  const [demoHidden, setDemoHidden] = useState(false)
+  const demo = hasDemoData() && !demoHidden
+  const widgets = modules.filter((m) => m.homeWidget && m.id !== 'home').sort((a, b) => (a.widgetOrder ?? a.order) - (b.widgetOrder ?? b.order))
+  const full = widgets.filter((m) => m.widgetSize !== 'half')
+  const half = widgets.filter((m) => m.widgetSize === 'half')
+  const tiles = modules.filter((m) => !m.core && m.navPlacement !== 'hidden')
+  return (
+    <div className="min-h-full pb-nav">
+      <header className="pt-safe bg-gradient-to-b from-maroon-700 via-maroon-700 to-maroon-600 text-white rounded-b-[28px] shadow-lg shadow-maroon-900/10">
+        <div className="max-w-2xl mx-auto px-5 pt-4 pb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <img src="/favicon.svg" alt="" className="size-9 rounded-xl ring-2 ring-white/20" />
+              <span className="font-extrabold text-xl">يومي</span>
+            </div>
+            <Link to="/settings"><IconButton label="الإعدادات" className="text-white hover:bg-white/10"><Settings size={21} /></IconButton></Link>
+          </div>
+          <p className="mt-5 text-2xl font-extrabold">{greeting()}{profile.name ? ` يا ${profile.name}` : ''} 👋</p>
+          <p className="text-sm text-white/75 mt-1">{fmtDate(new Date())} · {fmtHijri()}</p>
+        </div>
+      </header>
+      <main className="max-w-2xl mx-auto px-4 -mt-3 space-y-3">
+        {demo && (
+          <Card className="p-3 flex items-start gap-2 bg-ember-50 border-ember-100">
+            <FlaskConical size={18} className="text-ember-600 mt-0.5 shrink-0" />
+            <p className="flex-1 text-sm"><b>بيانات تجريبية</b> لتجربة التطبيق. امسحها متى ما بدأت بإضافة بياناتك.</p>
+            <div className="flex flex-col gap-1 items-end">
+              <IconButton label="إخفاء" className="size-7" onClick={() => setDemoHidden(true)}><X size={16} /></IconButton>
+              <Button size="sm" variant="ember" onClick={() => { clearDemoData(); notifyAll(); setDemoHidden(true) }}>مسحها</Button>
+            </div>
+          </Card>
+        )}
+        <h2 className="font-extrabold pt-1">أقسامي</h2>
+        <div className="grid grid-cols-4 gap-2">
+          {tiles.map((m) => (
+            <Link key={m.id} to={firstPath(m)} className="block">
+              <Card className="p-2 py-3 flex flex-col items-center gap-1.5 text-center active:scale-95 transition h-full">
+                <span className="grid place-items-center size-12 rounded-2xl text-white shadow-sm" style={{ background: m.color }}><m.icon size={24} /></span>
+                <span className="text-xs font-extrabold leading-tight">{m.title}</span>
+              </Card>
+            </Link>
+          ))}
+        </div>
+        <h2 className="font-extrabold pt-2">ملخّص يومك</h2>
+        {full.map((m) => <m.homeWidget key={m.id} module={m} />)}
+        {half.length > 0 && <div className="grid grid-cols-2 gap-3">{half.map((m) => <m.homeWidget key={m.id} module={m} />)}</div>}
+      </main>
+    </div>
+  )
+}

@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "@fontsource/tajawal/400.css";
+@import "@fontsource/tajawal/500.css";
+@import "@fontsource/tajawal/700.css";
+@import "@fontsource/tajawal/800.css";
+
+@theme {
+  --font-sans: "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-maroon-50: #fbf1f2;
+  --color-maroon-100: #f5dde0;
+  --color-maroon-200: #e9b6bd;
+  --color-maroon-300: #d78893;
+  --color-maroon-500: #a83445;
+  --color-maroon-600: #8e2737;
+  --color-maroon-700: #7a1f2b;
+  --color-maroon-800: #5e1520;
+  --color-maroon-900: #400e16;
+  --color-ember-50: #fff6ec;
+  --color-ember-100: #ffe8cc;
+  --color-ember-200: #ffd19a;
+  --color-ember-300: #ffb35f;
+  --color-ember-400: #fb9435;
+  --color-ember-500: #f2711c;
+  --color-ember-600: #d85a10;
+  --color-sand-50: #fffaf4;
+  --color-sand-100: #fff3e6;
+  --color-sand-200: #f6e4d0;
+  --color-ink: #2b1a1c;
+}
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --nav-h: 64px;
+  color-scheme: light;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-sand-50);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+input, textarea, select, button { font: inherit; }
+/* iOS: avoid zoom on focus (inputs must be >= 16px) */
+input, textarea, select { font-size: 16px; }
+
+.pt-safe { padding-top: max(var(--safe-top), 0px); }
+.pb-nav { padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 24px); }
+.pb-safe { padding-bottom: var(--safe-bottom); }
+.px-safe { padding-inline-start: var(--safe-right); padding-inline-end: var(--safe-left); }
+
+/* أيقونات اتجاهية مصمَّمة لليسار→اليمين تُعكس في RTL */
+[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Leaflet */
+.leaflet-container { font-family: var(--font-sans); background: #f1e9df; }
+.leaflet-control-attribution { font-size: 10px; }
+.yawmi-pin { background: none; border: none; }
+.yawmi-pin .pin {
+  width: 30px; height: 30px; border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg); display: grid; place-items: center;
+  box-shadow: 0 3px 8px rgb(0 0 0 / .25); border: 2px solid #fff;
+}
+.yawmi-pin .pin span { transform: rotate(45deg); color: #fff; font-size: 13px; font-weight: 800; }
+.yawmi-me { width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgb(37 99 235 / .25); }
+
+@keyframes pulse-rec { 0%,100% { box-shadow: 0 0 0 0 rgb(168 52 69 / .5);} 50% { box-shadow: 0 0 0 18px rgb(168 52 69 / 0);} }
+.rec-pulse { animation: pulse-rec 1.4s infinite; }
+@keyframes sheet-up { from { transform: translateY(100%);} to { transform: translateY(0);} }
+.sheet-up { animation: sheet-up .22s ease-out; }
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+.fade-in { animation: fade-in .18s ease-out; }
+
+/* ===== طباعة السيرة الذاتية (PDF عبر window.print) ===== */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; }
+  .pb-nav { padding-bottom: 0 !important; }
+  .cv-sheet { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; max-width: none !important; width: 210mm; min-height: 297mm; padding: 16mm 15mm !important; }
+  .cv-sheet mark { background: transparent !important; color: inherit !important; }
+  .cv-sheet section, .cv-sheet li { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

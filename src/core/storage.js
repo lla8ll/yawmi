@@ -1,0 +1,158 @@
+// طبقة التخزين المحلي: localStorage للبيانات الصغيرة (JSON) و IndexedDB للملفات (صور، صوت)
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys, createStore } from 'idb-keyval'
+
+const PREFIX = 'yawmi:'
+const listeners = new Set()
+const emit = (key) => listeners.forEach((l) => l(key))
+
+export const storageKey = (ns, key) => `${PREFIX}${ns}:${key}`
+
+export function readJSON(ns, key, fallback) {
+  try {
+    const raw = localStorage.getItem(storageKey(ns, key))
+    return raw == null ? fallback : JSON.parse(raw)
+  } catch {
+    return fallback
+  }
+}
+
+export function writeJSON(ns, key, value) {
+  localStorage.setItem(storageKey(ns, key), JSON.stringify(value))
+  emit(storageKey(ns, key))
+}
+
+export function removeKey(ns, key) {
+  localStorage.removeItem(storageKey(ns, key))
+  emit(storageKey(ns, key))
+}
+
+/** كل مفاتيح التطبيق في localStorage */
+export function allAppKeys() {
+  const out = []
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)
+    if (k && k.startsWith(PREFIX)) out.push(k)
+  }
+  return out
+}
+
+const cache = new Map()
+function snapshot(fullKey) {
+  const raw = localStorage.getItem(fullKey)
+  const c = cache.get(fullKey)
+  if (c && c.raw === raw) return c.value
+  let value
+  try { value = raw == null ? undefined : JSON.parse(raw) } catch { value = undefined }
+  cache.set(fullKey, { raw, value })
+  return value
+}
+
+/**
+ * useStore(namespace, key, initial) — حالة React محفوظة في localStorage ومتزامنة بين الشاشات.
+ * يعيد [value, setValue] حيث setValue يقبل قيمة أو دالة.
+ */
+export function useStore(ns, key, initial) {
+  const fullKey = storageKey(ns, key)
+  const subscribe = useCallback((cb) => {
+    const l = (k) => { if (k === fullKey || k === '*') cb() }
+    listeners.add(l)
+    const onStorage = (e) => { if (e.key === fullKey || e.key === null) cb() }
+    window.addEventListener('storage', onStorage)
+    return () => { listeners.delete(l); window.removeEventListener('storage', onStorage) }
+  }, [fullKey])
+  const stored = useSyncExternalStore(subscribe, () => snapshot(fullKey))
+  const value = stored === undefined ? initial : stored
+  const setValue = useCallback((next) => {
+    const cur = snapshot(fullKey)
+    const base = cur === undefined ? initial : cur
+    const v = typeof next === 'function' ? next(base) : next
+    writeJSON(ns, key, v)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fullKey])
+  return [value, setValue]
+}
+
+/** مساعد لقوائم العناصر: إضافة / تعديل / حذف */
+export function useCollection(ns, key, initial = []) {
+  const [items, setItems] = useStore(ns, key, initial)
+  const add = useCallback((item) => {
+    const it = { id: uid(), createdAt: new Date().toISOString(), ...item }
+    setItems((l) => [it, ...l])
+    return it
+  }, [setItems])
+  const update = useCallback((id, patch) => setItems((l) => l.map((x) => (x.id === id ? { ...x, ...(typeof patch === 'function' ? patch(x) : patch) } : x))), [setItems])
+  const remove = useCallback((id) => setItems((l) => l.filter((x) => x.id !== id)), [setItems])
+  return { items, setItems, add, update, remove }
+}
+
+export function notifyAll() { cache.clear(); emit('*') }
+
+export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`)
+
+// ---------- IndexedDB للملفات ----------
+const blobStore = createStore('yawmi-files', 'files')
+
+export const saveBlob = (id, blob) => idbSet(id, blob, blobStore)
+export const loadBlob = (id) => idbGet(id, blobStore)
+export const deleteBlob = (id) => idbDel(id, blobStore)
+export const listBlobKeys = () => idbKeys(blobStore)
+
+/** يحمّل ملفًا من IndexedDB ويعيد رابط object URL له (أو null) */
+export function useBlobUrl(id) {
+  const [url, setUrl] = useState(null)
+  useEffect(() => {
+    let alive = true
+    let u = null
+    if (!id) { setUrl(null); return }
+    loadBlob(id).then((b) => {
+      if (!alive || !b) return
+      u = URL.createObjectURL(b)
+      setUrl(u)
+    })
+    return () => { alive = false; if (u) URL.revokeObjectURL(u) }
+  }, [id])
+  return url
+}
+
+/** يصغّر صورة قبل التخزين (أقصى بُعد 1280px، JPEG) */
+export async function compressImage(file, max = 1280, quality = 0.82) {
+  const bmp = await createImageBitmap(file).catch(() => null)
+  if (!bmp) return file
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bmp.width * scale)
+  canvas.height = Math.round(bmp.height * scale)
+  canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height)
+  return new Promise((res) => canvas.toBlob((b) => res(b || file), 'image/jpeg', quality))
+}
+
+// ---------- نسخ احتياطي ----------
+const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b) })
+
+export async function exportBackup() {
+  const data = {}
+  for (const k of allAppKeys()) data[k] = localStorage.getItem(k)
+  const files = {}
+  for (const k of await listBlobKeys()) {
+    const b = await loadBlob(k)
+    if (b) files[k] = await blobToDataUrl(b)
+  }
+  return { app: 'yawmi', version: 1, exportedAt: new Date().toISOString(), data, files }
+}
+
+export async function importBackup(obj) {
+  if (!obj || obj.app !== 'yawmi') throw new Error('ملف غير صالح')
+  for (const [k, v] of Object.entries(obj.data || {})) if (k.startsWith(PREFIX)) localStorage.setItem(k, v)
+  for (const [k, dataUrl] of Object.entries(obj.files || {})) {
+    const blob = await (await fetch(dataUrl)).blob()
+    await saveBlob(k, blob)
+  }
+  notifyAll()
+}
+
+export async function wipeAll() {
+  for (const k of allAppKeys()) localStorage.removeItem(k)
+  for (const k of await listBlobKeys()) await deleteBlob(k)
+  notifyAll()
+}

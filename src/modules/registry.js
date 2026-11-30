@@ -1,0 +1,28 @@
+// ============================================================
+//  سجل الأقسام (Registry) — المكان الوحيد لتسجيل أي قسم/إضافة
+//  لإضافة قسم: أنشئ مجلدًا في src/modules/<id>/ ثم استورده هنا وأضفه للمصفوفة.
+//  لإزالته مؤقتًا: علّق السطر، أو عطّله من داخل التطبيق (الإعدادات ← الأقسام).
+// ============================================================
+import home from './home/index.jsx'
+import places from './places/index.jsx'
+import agenda from './agenda/index.jsx'
+import kitchen from './kitchen/index.jsx'
+import appointments from './appointments/index.jsx'
+import travel from './travel/index.jsx'
+import documents from './documents/index.jsx'
+import cv from './cv/index.jsx'
+import settings from './settings/index.jsx'
+import example from './_example/index.jsx'
+
+export default [
+  home,
+  places,
+  agenda,
+  kitchen,
+  appointments,
+  travel,
+  documents,
+  cv,
+  settings,
+  example, // إضافة مثال (مخفية افتراضيًا)
+]
