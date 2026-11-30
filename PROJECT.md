@@ -27,8 +27,11 @@ React 19 + Vite 8 + Tailwind 4 + vite-plugin-pwa (Workbox) + Leaflet/react-leafl
 - إشعارات Push مجدولة والتطبيق مغلق (تحتاج خادم Push؛ آيفون iOS 16.4+ ومن الشاشة الرئيسية فقط).
 - مزامنة سحابية/مشاركة القائمة مع العائلة، أسعار صرف العملات، الطقس الفعلي للشنطة.
 
-## النشر (لم يُنفّذ — بانتظار موافقة هيل)
-`vercel.json` جاهز (SPA rewrites + no-cache لـ sw.js). الخطوة: `npx vercel --prod` من مجلد المشروع (أو ربط المستودع بـ Vercel).
+## النشر
+- **الإصدار:** v1.0 — **المنصة:** Vercel (مشروع `yawmi`، فريق 3botAI) — **التاريخ:** 2026-11-30
+- **الرابط الحي:** https://yawmi-iota.vercel.app (وأيضًا https://yawmi-3bot-ai.vercel.app)
+- النشر كملفات ثابتة من `dist/` (ناتج `npm run build`) مع `vercel.json` (SPA rewrites + no-cache لـ sw.js). حماية Vercel Authentication مقصورة على نسخ المعاينة فقط، والإنتاج عام.
+- **المستودع:** لم يُنشأ بعد — لا يوجد اتصال GitHub مفعّل (سيُضاف الرابط هنا بعد الربط).
 
 ## سجل التغييرات
 ### v1.0 — 2026-11-30
