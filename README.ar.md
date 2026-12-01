@@ -40,6 +40,7 @@
 | `useNewParam()` من `core/hooks.js` | يفتح نموذج الإضافة عند `?new=1` (لزر +) |
 | `getPosition / distanceKm` من `core/geo.js` | الموقع والمسافة |
 | `downloadIcs` من `core/ics.js` | تصدير للتقويم مع تنبيه |
+| `notifyOnce(ns, tag, title, body)` من `core/notify.js` | تنبيه متصفح مرة واحدة يوميًا لكل وسم (v1.2) |
 | `toHijri / fromHijri / formatHijri` من `core/hijri.js` | التاريخ الهجري (أم القرى) |
 
 ## حقول اختيارية

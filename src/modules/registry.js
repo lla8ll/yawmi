@@ -11,6 +11,9 @@ import appointments from './appointments/index.jsx'
 import travel from './travel/index.jsx'
 import documents from './documents/index.jsx'
 import cv from './cv/index.jsx'
+import sakina from './sakina/index.jsx'
+import huqooq from './huqooq/index.jsx'
+import vehicles from './vehicles/index.jsx'
 import settings from './settings/index.jsx'
 import account from './account/index.jsx'
 import example from './_example/index.jsx'
@@ -24,6 +27,9 @@ export default [
   travel,
   documents,
   cv,
+  sakina, // سكينة: مواقيت وأذكار وصيام (v1.2)
+  huqooq, // حقوقي: الديون والوصية (v1.2)
+  vehicles, // مركباتي: سيارة/دباب/سكوتر (v1.2)
   settings,
   account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)

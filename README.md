@@ -6,7 +6,7 @@
 
 **منظّم حياة شخصي عربي (RTL) يعمل كتطبيق ويب PWA على الجوال، يجمع أفكار عدة تطبيقات في تطبيق واحد — بياناتك على جهازك، ومع حساب اختياري تتزامن بين أجهزتك.**
 
-🌐 **جرّبه الآن:** [yawmi-3bot-ai.vercel.app](https://yawmi-3bot-ai.vercel.app) (وأيضًا [yawmi-iota.vercel.app](https://yawmi-iota.vercel.app)) — الإصدار v1.1
+🌐 **جرّبه الآن:** [yawmi-3bot-ai.vercel.app](https://yawmi-3bot-ai.vercel.app) (وأيضًا [yawmi-iota.vercel.app](https://yawmi-iota.vercel.app)) — النسخة المنشورة v1.1 (الإصدار v1.2 في المستودع ولم يُنشر بعد)
 
 </div>
 
@@ -67,6 +67,28 @@
 - حفظ PDF عبر الطباعة (A4 مع اتجاه RTL سليم) — أمثلة: [عربي](previews/cv-sample-ar.pdf) · [English](previews/cv-sample-en.pdf).
 - إعادة صياغة النبذة بالذكاء الاصطناعي (اختيارية، تحتاج مفتاح API — انظر «حدود معروفة»).
 
+### 🌙 سكينة (جديد في v1.2)
+- التاريخ الهجري (أم القرى) ومواقيت الصلاة **محليًا بدون إنترنت** (مكتبة adhan، طريقة أم القرى، موقعك أو مدينتك، والرياض افتراضيًا) مع عدّاد للصلاة القادمة.
+- «الآن» + «باقي يومك»، مع احترام وقت النوم والدوام وحد يومي للتنبيهات.
+- أذكار الصباح والمساء والنوم والاستيقاظ وبعد الصلاة **بنصها من «حصن المسلم»** وعددها ومصدرها، بعدّاد كبير، وأذكار خاصة تضيفها.
+- صيام السنن (الإثنين والخميس، الأيام البيض، عرفة، عاشوراء، ست شوال) بمصادرها + تسجيل الصيام والقضاء + تقويم `.ics`.
+- الختمة بخطة يومية، صلة الرحم، الصدقة، حاسبة الزكاة وتذكير الحول، القبلة، عبادات خاصة سرّية، حصاد الأسبوع.
+
+### ⚖️ حقوقي (جديد في v1.2)
+- ما لك وما عليك: سلف، أرباح، مستحقات، بيع بالآجل، أمانات، وأغراض مُعارة بصورة عند الإعارة والإرجاع.
+- عملات متعددة، دفعات وأقساط شهرية بتذكير، فلاتر وبحث، ميزانية سداد شهرية، وكشف لكل شخص يُرسل بالواتساب.
+- المناسبات والهدايا.
+- **الوصية** بقفل رمز PIN محلي (ليس حماية قانونية): الإقرار، الوصي، أملاكي، الوصايا (حد الثلث)، ترتيب التنفيذ، طباعة/PDF.
+- **حاسبة مواريث إرشادية** (الفروض، العصبة، الحجب، العول، الرد) — ليست فتوى ولا حكمًا شرعيًا أو قانونيًا، والمسائل الخلافية تُحال لأهل العلم.
+
+### 🚗 مركباتي (جديد في v1.2)
+- عدة مركبات: **سيارتي**، **دراجتي النارية (دباب)**، **دراجتي الكهربائية (سكوتر)** — لكل نوع بنود صيانة خاصة به (زيت وفلاتر وفرامل وكفرات وبطارية ومكيف للسيارة؛ جنزير وبواجي وصمامات للدباب؛ ضغط الكفرات والبراغي والفيرموير وصحة البطارية للسكوتر).
+- تذكير بالكيلو أو المدة أيهما أقرب، عدّاد «باقي على تغيير الزيت»، سجل بالضمانات وعمر الكفرات.
+- الوقود (لتر/100كم، التكلفة لكل كم، الصرف الشهري) أو الشحن للسكوتر (دورات، kWh، المدى، Wh/كم).
+- الاستمارة والتأمين والفحص بتنبيه وتقويم `.ics`، الرحلات، الملاحظات، وروابط أقرب ورشة/محطة.
+
+> تفاصيل كل ميزة (منفّذة / مُكيّفة / غير ممكنة ولماذا) في [PROJECT.md](PROJECT.md).
+
 ### 👤 حسابي (جديد في v1.1 — اختياري)
 - إنشاء حساب بالإيميل وكلمة المرور، أو الدخول برابط سحري على الإيميل، واستعادة كلمة المرور.
 - صفحة «حسابي»: الاسم الظاهر، تغيير كلمة المرور، حالة المزامنة وزر «زامن الحين».
@@ -84,6 +106,44 @@
 ## لقطات الشاشة
 
 </div>
+
+<p dir="rtl"><b>v1.2 — الأقسام الجديدة</b></p>
+<table>
+  <tr>
+    <td align="center"><img src="previews/v1.2-home.png" width="220" alt="الرئيسية v1.2"><br><sub>الرئيسية v1.2</sub></td>
+    <td align="center"><img src="previews/v1.2-sakina-today.png" width="220" alt="سكينة — يومي"><br><sub>سكينة — يومي</sub></td>
+    <td align="center"><img src="previews/v1.2-sakina-adhkar.png" width="220" alt="الأذكار"><br><sub>الأذكار</sub></td>
+    <td align="center"><img src="previews/v1.2-sakina-fasting.png" width="220" alt="الصيام"><br><sub>الصيام</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="previews/v1.2-sakina-wird.png" width="220" alt="الورد والختمة"><br><sub>الورد والختمة</sub></td>
+    <td align="center"><img src="previews/v1.2-sakina-rahim.png" width="220" alt="صلة الرحم"><br><sub>صلة الرحم</sub></td>
+    <td align="center"><img src="previews/v1.2-dues-summary.png" width="220" alt="حقوقي — الملخّص"><br><sub>حقوقي — الملخّص</sub></td>
+    <td align="center"><img src="previews/v1.2-dues-ledger.png" width="220" alt="السجل"><br><sub>السجل</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="previews/v1.2-dues-new.png" width="220" alt="تسجيل حق"><br><sub>تسجيل حق</sub></td>
+    <td align="center"><img src="previews/v1.2-dues-will.png" width="220" alt="الوصية"><br><sub>الوصية</sub></td>
+    <td align="center"><img src="previews/v1.2-dues-will-heirs.png" width="220" alt="الورثة والميراث"><br><sub>الورثة والميراث</sub></td>
+    <td align="center"><img src="previews/v1.2-dues-will-locked.png" width="220" alt="الوصية مقفلة"><br><sub>الوصية مقفلة</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="previews/v1.2-vehicles-list.png" width="220" alt="مركباتي"><br><sub>مركباتي</sub></td>
+    <td align="center"><img src="previews/v1.2-vehicles-car.png" width="220" alt="السيارة"><br><sub>السيارة</sub></td>
+    <td align="center"><img src="previews/v1.2-vehicles-car-service.png" width="220" alt="صيانة السيارة"><br><sub>صيانة السيارة</sub></td>
+    <td align="center"><img src="previews/v1.2-vehicles-car-fuel.png" width="220" alt="الوقود"><br><sub>الوقود</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="previews/v1.2-vehicles-car-papers.png" width="220" alt="التجديدات"><br><sub>التجديدات</sub></td>
+    <td align="center"><img src="previews/v1.2-vehicles-moto-service.png" width="220" alt="صيانة الدباب"><br><sub>صيانة الدباب</sub></td>
+    <td align="center"><img src="previews/v1.2-vehicles-scooter.png" width="220" alt="السكوتر"><br><sub>السكوتر</sub></td>
+    <td align="center"><img src="previews/v1.2-vehicles-scooter-charge.png" width="220" alt="شحن السكوتر"><br><sub>شحن السكوتر</sub></td>
+  </tr>
+</table>
+
+<p dir="rtl">لقطات سطح المكتب: [home](previews/v1.2-desktop-home.png) · [sakina](previews/v1.2-desktop-sakina.png) · [sakina-adhkar](previews/v1.2-desktop-sakina-adhkar.png) · [dues](previews/v1.2-desktop-dues.png) · [dues-will](previews/v1.2-desktop-dues-will.png) · [vehicles](previews/v1.2-desktop-vehicles.png) · [vehicles-car](previews/v1.2-desktop-vehicles-car.png)</p>
+
+<p dir="rtl"><b>v1.0 / v1.1</b></p>
 
 <table>
   <tr>
@@ -139,6 +199,7 @@
 | الواجهة | React 19 + React Router 7 |
 | البناء | Vite 8 (`@vitejs/plugin-react`) |
 | التنسيق | Tailwind CSS 4 (`@tailwindcss/vite`) |
+| مواقيت الصلاة | adhan (حساب محلي بطريقة أم القرى — v1.2) |
 | PWA | `vite-plugin-pwa` (Workbox، تحديث تلقائي، تخزين مؤقت لبلاطات الخريطة) |
 | الخرائط | Leaflet + react-leaflet (OpenStreetMap) |
 | التخزين | `localStorage` + IndexedDB عبر `idb-keyval` |
@@ -185,6 +246,8 @@ npm run icons     # توليد أيقونات التطبيق (scripts/make-icons
 npm run shots     # لقطات شاشة بمقاس iPhone XS Max في previews/ (scripts/screenshots.mjs)
                   # يحتاج أولًا: npm run build && npx vite preview --port 4173
 node scripts/auth-sync-test.mjs   # اختبار الحسابات والمزامنة والعزل (يحتاج مستخدمَي اختبار)
+node scripts/faraid-test.mjs       # اختبار حاسبة المواريث (20 حالة)
+node scripts/v12-modules-test.mjs  # Playwright لأقسام v1.2 (يحتاج npx vite preview --port 4173) + لقطات previews/v1.2-*
 ```
 
 <div dir="rtl">
@@ -241,6 +304,7 @@ npx vercel --prod   # نسخة الإنتاج
 - **تأكيد الإيميل موقوف مؤقتًا**: خدمة الإيميل الافتراضية في Supabase محدودة؛ لإعادته يلزم دومين وخدمة إيميل (مثل Resend). الدخول بـ Google/Apple غير مفعّل بعد.
 - **المزامنة على مستوى القائمة**: تعديل نفس القسم من جهازين في نفس الوقت يعتمد آخر تعديل، وحذف الصور لا يُزامن للسحابة، وحذف الحساب من داخل التطبيق غير متوفر.
 - **الرابط السحري على الآيفون** يفتح في Safari وليس في التطبيق المثبّت — الأفضل الدخول بكلمة المرور داخل التطبيق.
+- **v1.2:** قراءة الصور بالذكاء الاصطناعي (العداد، الإيصال، الاستمارة)، أسعار الصرف الحية، فتح الوصية للوصي عن بُعد، استيراد جهات الاتصال، المصحف والتلاوات، ودليل لمبات الطبلون — غير منفّذة (تحتاج خادمًا أو مفاتيح أو محتوى مرخّصًا). مواقيت الصلاة حسابية وقد تختلف دقيقة أو دقيقتين عن تقويم أم القرى الرسمي. حاسبة المواريث إرشادية فقط، وقفل الوصية لا يشفّر البيانات المتزامنة.
 - **لم يُجرَّب بعد على آيفون حقيقي**؛ الاختبار تم بمحاكاة مقاس iPhone XS Max.
 
 </div>

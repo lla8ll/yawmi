@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   build: {
     chunkSizeWarningLimit: 800,
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'supabase', test: /node_modules[\\/]@supabase/ }] } } },
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'supabase', test: /node_modules[\\/]@supabase/ }, { name: 'leaflet', test: /node_modules[\\/](leaflet|react-leaflet)/ }, { name: 'adhkar', test: /sakina[\\/]adhkar/ }] } } },
   },
   plugins: [
     react(),
