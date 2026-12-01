@@ -3,7 +3,8 @@ import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound,
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../core/auth.jsx'
 import { SyncBadge } from '../account/AccountPage.jsx'
-import { Page, Card, Button, Field, Input, Toast, cx } from '../../components/ui.jsx'
+import { Page, Card, Button, Field, Input, Toast, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
+import { ShieldCheck, Languages, BellRing } from 'lucide-react'
 import { allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } from '../../core/modules.js'
 import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } from '../../core/storage.js'
 import { recordingSupported, speechToTextSupported } from '../agenda/recorder.js'
@@ -79,12 +80,17 @@ export default function SettingsPage() {
           <Button variant="outline" onClick={doExport}><Download size={17} />نسخة احتياطية</Button>
           <Button variant="outline" onClick={() => fileRef.current?.click()}><Upload size={17} />استعادة</Button>
         </div>
+        <ComingSoon compact icon={ShieldCheck} title="نسخة احتياطية مشفّرة بكلمة مرور" />
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) doImport(f); e.target.value = '' }} />
         <Button variant="danger" className="w-full" onClick={async () => { if (!wipeArmed) { setWipeArmed(true); setTimeout(() => setWipeArmed(false), 3000); return } await wipeAll(); writeJSON('core', 'seeded', Object.fromEntries(allModules.map((m) => [m.id, true]))); setWipeArmed(false); setToast('تم مسح كل البيانات') }}>
           <Trash2 size={17} />{wipeArmed ? 'اضغط مرة ثانية للتأكيد' : 'مسح كل البيانات'}
         </Button>
       </Card>
 
+      <ComingSoonCard className="mb-4" title="قريباً في التطبيق" items={[
+        { icon: BellRing, title: 'تنبيهات تصلك والتطبيق مقفل (Push)' },
+        { icon: Languages, title: 'الواجهة باللغة الإنجليزية' },
+      ]} />
       <h2 className="font-extrabold mb-2 flex items-center gap-1.5"><Smartphone size={18} />التثبيت على الآيفون</h2>
       <Card className="p-4 mb-4 text-sm leading-relaxed">
         {standalone ? <p className="text-emerald-700 font-bold">✓ التطبيق مثبّت ويعمل من الشاشة الرئيسية.</p> : (

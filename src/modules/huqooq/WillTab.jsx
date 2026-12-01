@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Lock, LockOpen, ScrollText, Users, Landmark, HandHeart, ListOrdered, Printer, ShieldAlert, Plus, KeyRound } from 'lucide-react'
-import { Card, Button, Field, Input, Textarea, Select, Chip, DeleteButton, cx } from '../../components/ui.jsx'
+import { Card, Button, Field, Input, Textarea, Select, Chip, DeleteButton, ComingSoon, cx } from '../../components/ui.jsx'
+import { BellRing, Fingerprint } from 'lucide-react'
 import { fmtMoney, fmtDate } from '../../core/format.js'
 import { uid } from '../../core/storage.js'
 import { ACCENT, useWill, useLock, hashPin, verifyPin, isOpen, remainingOf, toSAR } from './store.js'
@@ -131,7 +132,11 @@ export default function WillTab({ entries, rates }) {
                 <Input placeholder="جواله" dir="ltr" value={will.backup.phone} onChange={(e) => setWill({ backup: { ...will.backup, phone: e.target.value } })} />
               </div>
               <Field label="وصايا ونصائح للوصي"><Textarea value={will.advice} onChange={(e) => setWill({ advice: e.target.value })} /></Field>
-              <p className="text-[11px] text-ink/50">«فتح الوصية بطلب من الوصي مع مهلة رفض» يحتاج خادمًا يرسل التنبيهات بين شخصين — غير متوفر. البديل: اطبع نسخة وسلّمها له، أو أعطه رمز القفل في ظرف مختوم.</p>
+              <div className="space-y-2 mt-1">
+                <ComingSoon compact icon={BellRing} title="فتح الوصية للوصي عند طلبه — مع تنبيهات لك ومهلة رفض" />
+                <ComingSoon compact icon={Fingerprint} title="رمز سري خاص بالوصي" />
+              </div>
+              <p className="text-[11px] text-ink/50 mt-1">حاليًا: اطبع نسخة وسلّمها للوصي.</p>
             </Section>
             <Section icon={Landmark} title="أملاكي" hint="ما تملكه وأين أوراقه.">
               {will.assets.map((a) => <div key={a.id} className="flex items-center gap-2 py-1 border-b border-sand-100 text-sm"><span className="flex-1"><b>{a.name}</b>{a.where ? ` · ${a.where}` : ''}</span><b>{money(+a.value || 0)}</b><DeleteButton label="" className="print:hidden" onConfirm={() => setWill((w) => ({ assets: w.assets.filter((x) => x.id !== a.id) }))} /></div>)}

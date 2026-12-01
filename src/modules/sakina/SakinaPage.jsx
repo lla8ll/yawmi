@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { MoonStar, Sunrise, BookOpen, CalendarDays, Sparkles, Check, ChevronLeft, ChevronRight, RotateCcw, Plus, Minus, Info, CalendarPlus, Lightbulb, Clock, MapPin, BellRing } from 'lucide-react'
-import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Empty, DeleteButton, Toast, cx } from '../../components/ui.jsx'
+import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Empty, DeleteButton, Toast, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
+import { Headphones, Mic, BookMarked, Music2, Moon } from 'lucide-react'
 import { fmtDate, fmtTime, todayISO } from '../../core/format.js'
 import { fmtHijri } from '../../core/format.js'
 import { downloadIcs } from '../../core/ics.js'
@@ -153,6 +154,7 @@ function AdhkarReader({ cat, onBack }) {
           <Button size="sm" style={{ background: ACCENT }} disabled={i === list.length - 1} onClick={() => setI(i + 1)}>التالي<ChevronLeft size={16} /></Button>
         </div>
       </Card>
+      {cat !== 'mine' && <ComingSoon className="mt-3" icon={Headphones} title="استمع للذكر بصوت قارئ" />}
       {cat !== 'mine' && <p className="text-[11px] text-ink/45 text-center mt-2">{ADHKAR_SOURCE}</p>}
     </div>
   )
@@ -179,6 +181,7 @@ function AdhkarTab({ initial }) {
       </div>
       <div className="flex items-center justify-between mt-5 mb-2"><h3 className="font-extrabold">أذكاري الخاصة</h3><Button size="sm" variant="soft" onClick={() => setAdd(true)}><Plus size={15} />ذكر</Button></div>
       {custom.items.map((x) => <Card key={x.id} className="p-3 mb-2 flex gap-2 items-start"><p className="flex-1 text-sm">{x.text} <span className="text-ink/50">(×{x.count})</span></p><DeleteButton label="" onConfirm={() => custom.remove(x.id)} /></Card>)}
+      <ComingSoon className="mt-2" icon={Mic} title="أضف ذكرًا بالصوت أو استورده من ملف" />
       <p className="text-xs text-ink/50 mt-3">النصوص حرفيًا من «حصن المسلم» مع الحاشية (المصدر/التخريج) من الكتاب نفسه.</p>
       <Sheet open={add} onClose={() => setAdd(false)} title="ذكر خاص" footer={<Button className="w-full" disabled={!f.text.trim()} onClick={() => { custom.add({ text: f.text.trim(), count: Math.max(1, +f.count || 1) }); setF({ text: '', count: 1 }); setAdd(false) }}>حفظ</Button>}>
         <Field label="النص"><Textarea value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} /></Field>
@@ -232,6 +235,7 @@ function FastingTab() {
           <Button size="sm" variant="soft" disabled={qada.done >= qada.owed} onClick={() => setQada({ ...qada, done: qada.done + 1 })}><Check size={14} />قضيت</Button>
         </div>
       </Card>
+      <ComingSoon className="mt-3" icon={Moon} title="وضع رمضان الكامل (التراويح، العشر الأواخر، ليلة القدر)" />
       <Button variant="soft" className="w-full mt-3" onClick={exportIcs}><CalendarPlus size={17} />أضف أيام الصيام لتقويم جوالك (.ics)</Button>
       <p className="text-[11px] text-ink/50 mt-2">التواريخ حسب تقويم أم القرى، وقد تختلف يومًا حسب رؤية الهلال. الاثنين والخميس لا يُذكّر بهما داخل رمضان.</p>
       <Toast message={toast} onDone={() => setToast('')} />
@@ -272,7 +276,8 @@ function WirdTab() {
         )
       })}
       <Button className="w-full" style={{ background: ACCENT }} onClick={() => setOpen(true)}><Plus size={17} />ختمة جديدة</Button>
-      <p className="text-[11px] text-ink/50 mt-2">الحساب على مصحف المدينة (٦٠٤ صفحات). نص المصحف والتلاوات غير مضمّنة — اقرأ من مصحفك.</p>
+      <ComingSoonCard className="mt-3" items={[{ icon: BookMarked, title: 'المصحف للقراءة داخل التطبيق + التدبّر' }, { icon: Music2, title: 'تلاوات القرّاء والاستماع' }]} />
+      <p className="text-[11px] text-ink/50 mt-2">الحساب على مصحف المدينة (٦٠٤ صفحات). اقرأ من مصحفك حاليًا.</p>
       <Sheet open={open} onClose={() => setOpen(false)} title="ختمة جديدة" footer={<Button className="w-full" onClick={() => { khatmas.add({ ...f, start: todayISO(), page: 0, marks: [], history: {} }); setOpen(false) }}>ابدأ</Button>}>
         <Field label="الاسم"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <div className="flex gap-2 mb-3">{[['days', 'بعدد أيام'], ['pages', 'صفحات يوميًا'], ['date', 'قبل تاريخ']].map(([id, l]) => <Chip key={id} active={f.mode === id} onClick={() => setF({ ...f, mode: id })}>{l}</Chip>)}</div>

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Scale, Plus, ArrowDownLeft, ArrowUpRight, Search, CalendarPlus, Share2, Mic, Gift, BookUser, LayoutDashboard, ScrollText, Check, Package, Wallet, BellRing } from 'lucide-react'
-import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Select, Empty, DeleteButton, DemoBadge, Toast, PhotoPicker, BlobImage, cx } from '../../components/ui.jsx'
+import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Select, Empty, DeleteButton, DemoBadge, Toast, PhotoPicker, BlobImage, ComingSoon, cx } from '../../components/ui.jsx'
+import { ScanText, Link2, RefreshCw } from 'lucide-react'
 import { useNewParam } from '../../core/hooks.js'
 import { fmtDate, fmtMoney, todayISO, addDaysISO } from '../../core/format.js'
 import { downloadIcs } from '../../core/ics.js'
@@ -82,6 +83,7 @@ function EntrySheet({ open, onClose, people, onSave, onAddPerson, initial }) {
       <Field label={item ? 'صورة الغرض عند الإعارة' : 'صورة الإيصال (اختياري)'}>
         <PhotoPicker photoId={f.photoId} onPick={async (file) => { const id = `huqooq-${uid()}`; await saveBlob(id, await compressImage(file)); set({ photoId: id }) }} onClear={() => set({ photoId: null })} />
       </Field>
+      {!item && <ComingSoon compact icon={ScanText} title="تعبئة المبلغ والتاريخ تلقائيًا من صورة الإيصال" />}
     </Sheet>
   )
 }
@@ -155,7 +157,7 @@ function PersonSheet({ person, entries, onClose, onOpen }) {
         <Button style={{ background: '#16a34a' }} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')}><Share2 size={16} />واتساب</Button>
         <Button variant="soft" onClick={share}>مشاركة</Button>
       </div>
-      <p className="text-[11px] text-ink/50 mt-2">الكشف نص لحظي — الرابط الذي «يتحدّث تلقائيًا» يحتاج خادم مشاركة عامة (غير متوفر).</p>
+      <ComingSoon compact className="mt-3" icon={Link2} title="رابط كشف يتحدّث تلقائيًا" />
     </Sheet>
   )
 }
@@ -209,7 +211,8 @@ function Summary({ entries, people, rates, setRates, openEntry, onNew }) {
       {!upcoming.length && <p className="text-sm text-ink/55">لا مواعيد.</p>}
       {upcoming.map(({ e }) => <EntryRow key={e.id} e={e} person={people.find((p) => p.id === e.personId)} onClick={() => openEntry(e)} />)}
       <Sheet open={rOpen} onClose={() => setROpen(false)} title="أسعار الصرف مقابل الريال">
-        <p className="text-xs text-ink/55 mb-2">لا يوجد جلب أسعار حيّة — هذه قيم تقريبية تحددها أنت.</p>
+        <ComingSoon compact className="mb-3" icon={RefreshCw} title="أسعار الصرف المباشرة (تحديث تلقائي)" />
+        <p className="text-xs text-ink/55 mb-2">حاليًا قيم تقريبية تحددها أنت.</p>
         {Object.keys(CUR_LABEL).filter((c) => c !== 'SAR').map((c) => <Field key={c} label={`١ ${CUR_LABEL[c]} =`}><Input type="number" step="0.001" value={rates[c]} onChange={(ev) => setRates({ ...rates, [c]: +ev.target.value })} /></Field>)}
       </Sheet>
     </div>

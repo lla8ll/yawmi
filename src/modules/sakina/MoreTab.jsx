@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HeartHandshake, HandCoins, Coins, Compass, EyeOff, BarChart3, Settings2, Phone, MessageCircle, Check, Plus, CalendarPlus, Navigation } from 'lucide-react'
-import { Card, Button, Chip, Sheet, Field, Input, Select, Empty, DeleteButton, Checkbox, Toast, cx } from '../../components/ui.jsx'
+import { Card, Button, Chip, Sheet, Field, Input, Select, Empty, DeleteButton, Checkbox, Toast, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
+import { Contact, BellRing as BellSoon, GraduationCap, Flower2, Users, Activity, MoonStar as MoonSoon } from 'lucide-react'
 import DualDateInput from '../../components/DualDateInput.jsx'
 import { fmtDate, fmtMoney, todayISO, daysBetween } from '../../core/format.js'
 import { formatHijri } from '../../core/hijri.js'
@@ -46,7 +47,7 @@ function Rahim() {
         )
       })}
       <Button variant="soft" className="w-full" onClick={() => setOpen(true)}><Plus size={16} />قريب</Button>
-      <p className="text-[11px] text-ink/50 mt-2">جهات الاتصال لا يمكن قراءتها من المتصفح — اكتب الرقم مرة واحدة.</p>
+      <ComingSoon className="mt-2" icon={Contact} title="استيراد الأقارب من جهات الاتصال" />
       <Sheet open={open} onClose={() => setOpen(false)} title="إضافة قريب" footer={<Button className="w-full" disabled={!f.name.trim()} onClick={() => { rel.add({ ...f, name: f.name.trim(), everyDays: +f.everyDays || 7, last: null }); setOpen(false); setF({ ...f, name: '', phone: '' }) }}>حفظ</Button>}>
         <Field label="القرابة"><div className="flex gap-1.5 flex-wrap">{RELATIONS.map((r) => <Chip key={r} active={f.relation === r} onClick={() => setF({ ...f, relation: r })}>{r}</Chip>)}</div></Field>
         <Field label="الاسم"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
@@ -209,6 +210,7 @@ function SettingsSec() {
           <Input type="number" min="0" max="12" className="w-20" value={s.maxNotif} onChange={(e) => set({ maxNotif: +e.target.value })} />
           {canNotify() && permission() !== 'granted' && <Button size="sm" variant="soft" onClick={askPermission}>اسمح</Button>}
         </div>
+        <ComingSoon compact className="mt-2" icon={BellSoon} title="تنبيهات والتطبيق مقفل (Push)" />
       </Field>
       <Field label="نومي (لا تنبيه وأنا نائم — حتى لو بعد الفجر)">
         <div className="flex gap-2 items-center text-sm">من <Input type="time" value={s.sleepFrom} onChange={(e) => set({ sleepFrom: e.target.value })} /> إلى <Input type="time" value={s.sleepTo} onChange={(e) => set({ sleepTo: e.target.value })} /></div>
@@ -236,7 +238,13 @@ export default function MoreTab() {
           <button key={x.id} onClick={() => setOpen(x.id)} className="text-start"><Card className="p-3 flex items-center gap-2 active:scale-[.98] transition"><span className="grid place-items-center size-9 rounded-xl text-white" style={{ background: ACCENT }}><x.icon size={18} /></span><span className="font-extrabold text-sm">{x.label}</span></Card></button>
         ))}
       </div>
-      <Card className="p-3 mt-4 text-xs text-ink/55 leading-relaxed">غير متوفر هنا (يحتاج مراجعة علمية أو خادم): صفة الصلاة المصوّرة، الأحكام الفقهية، قسم خاص بالنساء، تحدّيات العائلة، الصحة والنوم، نص المصحف والتلاوات. التفاصيل في PROJECT.md.</Card>
+      <ComingSoonCard className="mt-4" items={[
+        { icon: GraduationCap, title: 'أدلة فقهية مصوّرة (صفة الصلاة والوضوء…)' },
+        { icon: MoonSoon, title: 'قيام الليل — تذكير ومتابعة' },
+        { icon: Flower2, title: 'قسم خاص بالنساء' },
+        { icon: Users, title: 'تحدّي العائلة بالكود' },
+        { icon: Activity, title: 'الصحة: النوم والخطوات والوزن' },
+      ]} />
       <Sheet open={!!open} onClose={() => setOpen(null)} title={sec?.label}>{C && <C />}</Sheet>
     </div>
   )
