@@ -6,7 +6,7 @@
 
 **منظّم حياة شخصي عربي (RTL) يعمل كتطبيق ويب PWA على الجوال، يجمع أفكار عدة تطبيقات في تطبيق واحد — بياناتك على جهازك، ومع حساب اختياري تتزامن بين أجهزتك.**
 
-🌐 **جرّبه الآن:** [yawmi-3bot-ai.vercel.app](https://yawmi-3bot-ai.vercel.app) (وأيضًا [yawmi-iota.vercel.app](https://yawmi-iota.vercel.app)) — النسخة المنشورة v1.1 (الإصدار v1.2 في المستودع ولم يُنشر بعد)
+🌐 **جرّبه الآن:** [yawmi-3bot-ai.vercel.app](https://yawmi-3bot-ai.vercel.app) (وأيضًا [yawmi-iota.vercel.app](https://yawmi-iota.vercel.app)) — الإصدار v1.2.1
 
 </div>
 
@@ -87,7 +87,7 @@
 - الوقود (لتر/100كم، التكلفة لكل كم، الصرف الشهري) أو الشحن للسكوتر (دورات، kWh، المدى، Wh/كم).
 - الاستمارة والتأمين والفحص بتنبيه وتقويم `.ics`، الرحلات، الملاحظات، وروابط أقرب ورشة/محطة.
 
-> تفاصيل كل ميزة (منفّذة / مُكيّفة / غير ممكنة ولماذا) في [PROJECT.md](PROJECT.md).
+> الميزات التي لم تُنفّذ بعد تظهر في مكانها بشارة **«قريباً»**. تفاصيل كل ميزة (منفّذة / مُكيّفة / غير ممكنة ولماذا) في [PROJECT.md](PROJECT.md).
 
 ### 👤 حسابي (جديد في v1.1 — اختياري)
 - إنشاء حساب بالإيميل وكلمة المرور، أو الدخول برابط سحري على الإيميل، واستعادة كلمة المرور.
@@ -248,6 +248,7 @@ npm run shots     # لقطات شاشة بمقاس iPhone XS Max في previews/ 
 node scripts/auth-sync-test.mjs   # اختبار الحسابات والمزامنة والعزل (يحتاج مستخدمَي اختبار)
 node scripts/faraid-test.mjs       # اختبار حاسبة المواريث (20 حالة)
 node scripts/v12-modules-test.mjs  # Playwright لأقسام v1.2 (يحتاج npx vite preview --port 4173) + لقطات previews/v1.2-*
+node scripts/v121-soon-test.mjs    # عناصر «قريباً» — BASE=https://yawmi-3bot-ai.vercel.app للموقع الحي
 ```
 
 <div dir="rtl">
