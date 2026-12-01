@@ -31,10 +31,11 @@ React 19 + Vite 8 + Tailwind 4 + vite-plugin-pwa (Workbox) + Leaflet/react-leafl
 - **اختبار:** `scripts/auth-sync-test.mjs` (23 فحص: عزل RLS، رفع/سحب بين جهازين، الملفات، الخروج).
 
 ### خطوات يدوية قبل النشر (لوحة Supabase → Authentication)
+> ⏳ حتى الآن: لم تُضبط بعد (أدوات Supabase المتاحة ما فيها إعدادات Auth) — هيل اختار الحل المؤقت: إيقاف «Confirm email» + روابط الرجوع.
 1. **URL Configuration:** Site URL = `https://yawmi-3bot-ai.vercel.app`، وRedirect URLs: `https://yawmi-3bot-ai.vercel.app/**`، `https://yawmi-iota.vercel.app/**`، `http://localhost:5173/**`، `http://localhost:4173/**` (أدوات الربط ما تسمح بتعديلها).
 2. **الإيميل:** تأكيد الإيميل مفعّل. خادم الإيميل الافتراضي في Supabase محدود جدًا (رسائل قليلة بالساعة ولأعضاء الفريق فقط) — لازم SMTP خاص (Resend/SendGrid…) قبل فتح التسجيل للناس، أو تعطيل «Confirm email» مؤقتًا.
 3. **Google/Apple:** غير مضافين. يحتاجون OAuth Client من Google Cloud / Apple Developer (Services ID + مفتاح) يُضاف في Authentication → Providers، وبعدها نضيف الأزرار.
-4. **Vercel:** إضافة `VITE_SUPABASE_URL` و `VITE_SUPABASE_ANON_KEY` لمشروع yawmi ثم إعادة البناء والنشر (بعد موافقة هيل).
+4. ~~Vercel env + النشر~~ — تم 2026-12-01.
 
 ## يحتاج مفتاح/خادم (غير مفعّل)
 - إعادة صياغة السيرة بالذكاء الاصطناعي: `src/modules/cv/ai.js` (`YOUR_API_KEY_HERE` — يُفضّل خلف دالة خادم).
@@ -43,13 +44,15 @@ React 19 + Vite 8 + Tailwind 4 + vite-plugin-pwa (Workbox) + Leaflet/react-leafl
 - مشاركة القائمة مع العائلة (حساب مشترك)، تسجيل الدخول بـ Google/Apple (يحتاج إعداد المزوّد)، حذف الحساب من داخل التطبيق، أسعار صرف العملات، الطقس الفعلي للشنطة.
 
 ## النشر
-- **الإصدار:** v1.0 — **المنصة:** Vercel (مشروع `yawmi`، فريق 3botAI) — **التاريخ:** 2026-11-30
-- **الرابط الحي:** https://yawmi-iota.vercel.app (وأيضًا https://yawmi-3bot-ai.vercel.app)
+- **الإصدار الحالي:** v1.1 — **المنصة:** Vercel (مشروع `yawmi`، فريق 3botAI) — **التاريخ:** 2026-12-01 (deployment `dpl_4wxHTWBhFmt51s2H3EDkqSYa1hZv`)
+- **سابقًا:** v1.0 — 2026-11-30
+- **الرابط الأساسي:** https://yawmi-3bot-ai.vercel.app (وأيضًا https://yawmi-iota.vercel.app)
+- **متغيرات Vercel (production + preview):** `VITE_SUPABASE_URL`، `VITE_SUPABASE_ANON_KEY` (المفتاح العام فقط).
 - النشر كملفات ثابتة من `dist/` (ناتج `npm run build`) مع `vercel.json` (SPA rewrites + no-cache لـ sw.js). حماية Vercel Authentication مقصورة على نسخ المعاينة فقط، والإنتاج عام.
 - **المستودع:** https://github.com/lla8ll/yawmi (خاص) — أُنشئ ورُفع 2026-11-30.
 
 ## سجل التغييرات
-### v1.1 — 2026-12-01 (غير منشور بعد)
+### v1.1 — 2026-12-01 (منشور على https://yawmi-3bot-ai.vercel.app)
 - حسابات اختيارية (Supabase Auth): دخول/تسجيل بالإيميل، رابط سحري، استعادة وتغيير كلمة المرور، ملف شخصي، خروج.
 - مزامنة سحابية offline-first لكل الأقسام + الصور والصوت، الأحدث يفوز، نافذة «أول مزامنة» (رفع/دمج أو بيانات الحساب).
 - زر «دخول»/صورة الحساب في الرئيسية، بطاقة الحساب في الإعدادات، وضع الضيف بدون تغيير.

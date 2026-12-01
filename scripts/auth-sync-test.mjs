@@ -6,7 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { mkdirSync } from 'node:fs'
 
 const BASE = process.env.BASE || 'http://localhost:4173'
-const OUT = 'previews'
+const OUT = process.env.OUT || 'previews'
 const { TEST_EMAIL_A: A, TEST_EMAIL_B: B, TEST_PASSWORD: PW, VITE_SUPABASE_URL: URL_, VITE_SUPABASE_ANON_KEY: KEY } = process.env
 mkdirSync(OUT, { recursive: true })
 const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('✓', m) }
