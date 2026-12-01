@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { useEnabledModules } from './core/modules.js'
 import BottomNav from './components/BottomNav.jsx'
 import QuickAdd from './components/QuickAdd.jsx'
+import FirstSyncSheet from './components/FirstSyncSheet.jsx'
+import { AuthProvider } from './core/auth.jsx'
 import { useEffect } from 'react'
 
 function ScrollTop() {
@@ -15,6 +17,7 @@ export default function App() {
   const modules = useEnabledModules()
   const [quickOpen, setQuickOpen] = useState(false)
   return (
+    <AuthProvider>
     <BrowserRouter>
       <ScrollTop />
       <div className="min-h-full px-safe">
@@ -27,6 +30,8 @@ export default function App() {
       </div>
       <BottomNav modules={modules} onPlus={() => setQuickOpen(true)} />
       <QuickAdd open={quickOpen} onClose={() => setQuickOpen(false)} modules={modules} />
+      <FirstSyncSheet />
     </BrowserRouter>
+    </AuthProvider>
   )
 }

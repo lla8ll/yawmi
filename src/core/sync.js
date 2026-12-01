@@ -1,0 +1,256 @@
+// طبقة المزامنة السحابية (offline-first):
+// - كل مفتاح في localStorage (yawmi:<module>:<key>) = صف واحد في جدول records (payload jsonb)
+// - الصور/الصوت في IndexedDB تُرفع إلى Storage bucket "files" داخل مجلد المستخدم
+// - التعارض: الأحدث (updated_at) يفوز — على الجهاز وفي الخادم (trigger records_lww)
+import { useSyncExternalStore } from 'react'
+import { supabase, cloudEnabled } from './supabase.js'
+import { PREFIX_APP, allAppKeys, readMtimes, touchKeys, notifyAll, onLocalChange, listBlobKeys, loadBlob, saveBlob, deleteBlob } from './storage.js'
+import { allModules, clearDemoData } from './modules.js'
+import { createStore, get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval'
+
+const STATE_KEY = 'yawmi-sync:state'
+const PAGE = 500
+const metaStore = createStore('yawmi-sync', 'meta')
+
+// ---------- حالة قابلة للاشتراك (للواجهة) ----------
+let status = { phase: 'idle', lastSyncedAt: null, error: null }
+const subs = new Set()
+function setStatus(p) { status = { ...status, ...p }; subs.forEach((f) => f()) }
+export function useSyncStatus() {
+  return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb) }, () => status)
+}
+
+// ---------- أدوات ----------
+function hash(str) {
+  if (str == null) return null
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i)
+    h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677)
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + ':' + str.length
+}
+const splitKey = (fk) => { const rest = fk.slice(PREFIX_APP.length); const i = rest.indexOf(':'); return { module: rest.slice(0, i), key: rest.slice(i + 1) } }
+const fullKey = (module, key) => `${PREFIX_APP}${module}:${key}`
+
+export function readState() {
+  try { return JSON.parse(localStorage.getItem(STATE_KEY)) || null } catch { return null }
+}
+function writeState(s) { localStorage.setItem(STATE_KEY, JSON.stringify(s)) }
+export function syncOwner() { return readState()?.owner || null }
+
+/** هل هذا أول دخول لهذا المستخدم على هذا الجهاز؟ */
+export function needsFirstSync(userId) { return readState()?.owner !== userId }
+
+// ---------- لقطة بيانات الضيف (تُستعاد عند الخروج) ----------
+export async function saveGuestSnapshot() {
+  const data = {}
+  for (const k of allAppKeys()) data[k] = localStorage.getItem(k)
+  await idbSet('guest-snapshot', { data, blobs: await listBlobKeys(), at: Date.now() }, metaStore)
+}
+async function restoreGuestSnapshot() {
+  const snap = await idbGet('guest-snapshot', metaStore)
+  for (const k of allAppKeys()) localStorage.removeItem(k)
+  if (snap?.data) for (const [k, v] of Object.entries(snap.data)) localStorage.setItem(k, v)
+  await idbDel('guest-snapshot', metaStore)
+  return snap || null
+}
+
+// ---------- دمج ذكي للقوائم (أول دخول بوضع الدمج) ----------
+function mergeValues(remote, local) {
+  if (Array.isArray(remote) && Array.isArray(local)) {
+    const ids = new Set(remote.filter((x) => x && typeof x === 'object' && x.id != null).map((x) => x.id))
+    const extra = local.filter((x) => !(x && typeof x === 'object' && x.id != null && ids.has(x.id)) && !(typeof x !== 'object' && remote.includes(x)))
+    return [...extra, ...remote]
+  }
+  if (remote && local && typeof remote === 'object' && typeof local === 'object' && !Array.isArray(remote) && !Array.isArray(local)) {
+    const out = { ...local }
+    for (const [k, v] of Object.entries(remote)) out[k] = k in local ? mergeValues(v, local[k]) : v
+    return out
+  }
+  return remote
+}
+
+// ---------- السحب ----------
+async function pull(state, { merge = false } = {}) {
+  const mt = readMtimes()
+  let changed = false
+  for (;;) {
+    let q = supabase.from('records').select('module,key,payload,updated_at,server_updated_at,deleted').order('server_updated_at', { ascending: true }).limit(PAGE)
+    if (state.cursor) q = q.gt('server_updated_at', state.cursor)
+    const { data, error } = await q
+    if (error) throw error
+    for (const row of data) {
+      const fk = fullKey(row.module, row.key)
+      const localRaw = localStorage.getItem(fk)
+      const base = state.base[fk]
+      const remoteT = Date.parse(row.updated_at)
+      const localDirty = base ? hash(localRaw) !== base.h : localRaw != null
+      if (!localDirty && base && base.t === remoteT) { state.cursor = row.server_updated_at; continue } // صدى لنفس ما رفعناه
+      let remoteRaw = row.deleted ? null : JSON.stringify(row.payload)
+      if (localDirty) {
+        if (merge && localRaw != null && remoteRaw != null) {
+          try { remoteRaw = JSON.stringify(mergeValues(row.payload, JSON.parse(localRaw))) } catch { /* keep remote */ }
+          if (remoteRaw !== JSON.stringify(row.payload)) touchKeys([fk]) // ستُرفع النسخة المدموجة
+          localStorage.setItem(fk, remoteRaw)
+          state.base[fk] = { h: hash(JSON.stringify(row.payload)), t: remoteT }
+          changed = true; state.cursor = row.server_updated_at; continue
+        }
+        if ((mt[fk] || 0) > remoteT) { state.cursor = row.server_updated_at; continue } // المحلي أحدث — يُرفع لاحقًا
+      }
+      if (remoteRaw == null) localStorage.removeItem(fk); else localStorage.setItem(fk, remoteRaw)
+      state.base[fk] = { h: hash(remoteRaw), t: remoteT }
+      changed = true
+      state.cursor = row.server_updated_at
+    }
+    if (data.length < PAGE) break
+  }
+  return changed
+}
+
+// ---------- الرفع ----------
+async function push(state) {
+  const mt = readMtimes()
+  const keys = new Set([...allAppKeys(), ...Object.keys(state.base)])
+  const rows = []
+  const hashes = {}
+  for (const fk of keys) {
+    const raw = localStorage.getItem(fk)
+    const h = hash(raw)
+    const b = state.base[fk]
+    if (b ? b.h === h : raw == null) continue
+    let payload = null
+    if (raw != null) { try { payload = JSON.parse(raw) } catch { payload = raw } }
+    const t = Math.max(mt[fk] || Date.now(), (b?.t || 0) + 1)
+    const { module, key } = splitKey(fk)
+    rows.push({ module, key, payload, deleted: raw == null, updated_at: new Date(t).toISOString() })
+    hashes[`${module}\u0000${key}`] = { fk, h, t }
+  }
+  for (let i = 0; i < rows.length; i += 100) {
+    const chunk = rows.slice(i, i + 100)
+    const { error } = await supabase.from('records').upsert(chunk, { onConflict: 'user_id,module,key' })
+    if (error) throw error
+    for (const r of chunk) { const x = hashes[`${r.module}\u0000${r.key}`]; state.base[x.fk] = { h: x.h, t: x.t } }
+  }
+  return rows.length
+}
+
+// ---------- الملفات (صور/صوت) ----------
+async function syncFiles(state, userId) {
+  const bucket = supabase.storage.from('files')
+  const remote = new Set()
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await bucket.list(userId, { limit: 1000, offset })
+    if (error) throw error
+    data.forEach((f) => f.name && f.id && remote.add(f.name))
+    if (data.length < 1000) break
+  }
+  const local = new Set(await listBlobKeys())
+  state.files = state.files || {}
+  for (const id of local) {
+    if (remote.has(id)) { state.files[id] = true; continue }
+    const blob = await loadBlob(id)
+    if (!blob) continue
+    const { error } = await bucket.upload(`${userId}/${id}`, blob, { contentType: blob.type || 'application/octet-stream', upsert: true })
+    if (error) throw error
+    state.files[id] = true
+  }
+  let downloaded = 0
+  for (const id of remote) {
+    if (local.has(id)) continue
+    const { data, error } = await bucket.download(`${userId}/${id}`)
+    if (error) continue
+    await saveBlob(id, data)
+    state.files[id] = true
+    downloaded++
+  }
+  return downloaded
+}
+
+// ---------- المحرّك ----------
+let running = null
+let queued = false
+let currentUser = null
+
+export async function syncNow(opts = {}) {
+  if (!cloudEnabled || !currentUser) return
+  if (running) { queued = true; return running }
+  running = (async () => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { setStatus({ phase: 'offline' }); return }
+    setStatus({ phase: 'syncing', error: null })
+    const state = readState()
+    if (!state || state.owner !== currentUser.id) { setStatus({ phase: 'idle' }); return }
+    try {
+      const pulled = await pull(state, opts)
+      await push(state)
+      writeState(state)
+      const files = await syncFiles(state, currentUser.id).catch((e) => { console.warn('file sync', e); return 0 })
+      writeState(state)
+      if (pulled || files) notifyAll()
+      setStatus({ phase: 'idle', lastSyncedAt: Date.now(), error: null })
+    } catch (e) {
+      writeState(state)
+      setStatus({ phase: navigator.onLine === false ? 'offline' : 'error', error: e?.message || String(e) })
+    }
+  })()
+  try { await running } finally {
+    running = null
+    if (queued) { queued = false; setTimeout(() => syncNow(), 50) }
+  }
+}
+
+/**
+ * يجهّز أول مزامنة لهذا المستخدم على هذا الجهاز.
+ * mode: 'upload' (ارفع/ادمج بياناتي المحلية) | 'cloud' (استخدم بيانات الحساب فقط)
+ */
+export async function startFirstSync(user, mode, { dropDemo = false } = {}) {
+  await saveGuestSnapshot()
+  if (mode === 'cloud') {
+    for (const k of allAppKeys()) localStorage.removeItem(k)
+    // لا نعيد البيانات التجريبية داخل الحساب
+    localStorage.setItem(`${PREFIX_APP}core:seeded`, JSON.stringify(Object.fromEntries(allModules.map((m) => [m.id, true]))))
+  } else {
+    if (dropDemo) clearDemoData()
+    touchKeys(allAppKeys())
+  }
+  writeState({ owner: user.id, cursor: null, base: {}, files: {} })
+  currentUser = user
+  notifyAll()
+  await syncNow({ merge: mode === 'upload' })
+}
+
+/** يبدأ المزامنة التلقائية لمستخدم مسجّل (بعد أول مزامنة) */
+let stopAuto = null
+export function startAutoSync(user) {
+  currentUser = user
+  if (stopAuto) return
+  let t
+  const schedule = () => { clearTimeout(t); t = setTimeout(() => syncNow(), 1500) }
+  const off = onLocalChange((k) => { if (k === '*' || k?.startsWith(PREFIX_APP)) schedule() })
+  const onOnline = () => syncNow()
+  const onVis = () => { if (document.visibilityState === 'visible') syncNow() }
+  window.addEventListener('online', onOnline)
+  document.addEventListener('visibilitychange', onVis)
+  const iv = setInterval(() => syncNow(), 60_000)
+  stopAuto = () => { off(); clearTimeout(t); clearInterval(iv); window.removeEventListener('online', onOnline); document.removeEventListener('visibilitychange', onVis); stopAuto = null }
+  syncNow()
+}
+
+export function stopAutoSync() { stopAuto?.(); currentUser = null; setStatus({ phase: 'idle', error: null }) }
+
+/** عند الخروج: keep=true يبقي البيانات كضيف، keep=false يمسح بيانات الحساب ويرجع بيانات الضيف السابقة */
+export async function onSignedOut({ keep }) {
+  const state = readState()
+  stopAutoSync()
+  localStorage.removeItem(STATE_KEY)
+  if (!keep) {
+    const snap = await restoreGuestSnapshot()
+    const guestBlobs = new Set(snap?.blobs || [])
+    for (const id of Object.keys(state?.files || {})) if (!guestBlobs.has(id)) await deleteBlob(id).catch(() => {})
+  } else {
+    await idbDel('guest-snapshot', metaStore)
+  }
+  notifyAll()
+}

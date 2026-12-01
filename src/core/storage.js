@@ -4,7 +4,21 @@ import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys, createSto
 
 const PREFIX = 'yawmi:'
 const listeners = new Set()
-const emit = (key) => listeners.forEach((l) => l(key))
+const changeHooks = new Set()
+const emit = (key) => { listeners.forEach((l) => l(key)); changeHooks.forEach((h) => { try { h(key) } catch { /* ignore */ } }) }
+
+/** يُستدعى بعد أي تغيير محلي (تستخدمه طبقة المزامنة) — يعيد دالة لإلغاء الاشتراك */
+export function onLocalChange(fn) { changeHooks.add(fn); return () => changeHooks.delete(fn) }
+
+// وقت آخر تعديل محلي لكل مفتاح (للمزامنة: الأحدث يفوز)
+const MTIME_KEY = 'yawmi-sync:mtime'
+export function readMtimes() { try { return JSON.parse(localStorage.getItem(MTIME_KEY)) || {} } catch { return {} } }
+export function touchKeys(fullKeys) {
+  const m = readMtimes(); const now = Date.now()
+  for (const k of fullKeys) m[k] = now
+  try { localStorage.setItem(MTIME_KEY, JSON.stringify(m)) } catch { /* quota */ }
+}
+export const PREFIX_APP = PREFIX
 
 export const storageKey = (ns, key) => `${PREFIX}${ns}:${key}`
 
@@ -19,11 +33,13 @@ export function readJSON(ns, key, fallback) {
 
 export function writeJSON(ns, key, value) {
   localStorage.setItem(storageKey(ns, key), JSON.stringify(value))
+  touchKeys([storageKey(ns, key)])
   emit(storageKey(ns, key))
 }
 
 export function removeKey(ns, key) {
   localStorage.removeItem(storageKey(ns, key))
+  touchKeys([storageKey(ns, key)])
   emit(storageKey(ns, key))
 }
 
@@ -143,7 +159,9 @@ export async function exportBackup() {
 
 export async function importBackup(obj) {
   if (!obj || obj.app !== 'yawmi') throw new Error('ملف غير صالح')
-  for (const [k, v] of Object.entries(obj.data || {})) if (k.startsWith(PREFIX)) localStorage.setItem(k, v)
+  const touched = []
+  for (const [k, v] of Object.entries(obj.data || {})) if (k.startsWith(PREFIX)) { localStorage.setItem(k, v); touched.push(k) }
+  touchKeys(touched)
   for (const [k, dataUrl] of Object.entries(obj.files || {})) {
     const blob = await (await fetch(dataUrl)).blob()
     await saveBlob(k, blob)
@@ -152,7 +170,9 @@ export async function importBackup(obj) {
 }
 
 export async function wipeAll() {
-  for (const k of allAppKeys()) localStorage.removeItem(k)
+  const ks = allAppKeys()
+  for (const k of ks) localStorage.removeItem(k)
+  touchKeys(ks)
   for (const k of await listBlobKeys()) await deleteBlob(k)
   notifyAll()
 }

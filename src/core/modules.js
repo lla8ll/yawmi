@@ -1,7 +1,7 @@
 // يقرأ السجل (registry) ويوفّر للتطبيق الوحدات المفعّلة ومساراتها وأزرارها
 import { useMemo } from 'react'
 import registry from '../modules/registry.js'
-import { useStore, readJSON, writeJSON, uid } from './storage.js'
+import { useStore, readJSON, writeJSON, uid, touchKeys } from './storage.js'
 
 const ids = new Set()
 for (const m of registry) {
@@ -59,13 +59,15 @@ export function clearDemoData() {
     }
     return v
   }
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i)
+  const keys = []
+  for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i))
+  for (const k of keys) {
     if (!k?.startsWith('yawmi:') || k.startsWith('yawmi:core:')) continue
     try {
       const v = JSON.parse(localStorage.getItem(k))
-      if (v && !Array.isArray(v) && typeof v === 'object' && v.demo === true) { localStorage.removeItem(k); removed++; continue }
-      localStorage.setItem(k, JSON.stringify(strip(v)))
+      if (v && !Array.isArray(v) && typeof v === 'object' && v.demo === true) { localStorage.removeItem(k); touchKeys([k]); removed++; continue }
+      const next = JSON.stringify(strip(v))
+      if (next !== localStorage.getItem(k)) { localStorage.setItem(k, next); touchKeys([k]) }
     } catch { /* not JSON */ }
   }
   return removed

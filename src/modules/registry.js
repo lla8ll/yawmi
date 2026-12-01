@@ -12,6 +12,7 @@ import travel from './travel/index.jsx'
 import documents from './documents/index.jsx'
 import cv from './cv/index.jsx'
 import settings from './settings/index.jsx'
+import account from './account/index.jsx'
 import example from './_example/index.jsx'
 
 export default [
@@ -24,5 +25,6 @@ export default [
   documents,
   cv,
   settings,
+  account, // الحساب والمزامنة السحابية (اختياري)
   example, // إضافة مثال (مخفية افتراضيًا)
 ]

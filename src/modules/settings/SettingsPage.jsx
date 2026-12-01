@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react'
-import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound, Puzzle } from 'lucide-react'
+import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound, Puzzle, UserRound, ChevronLeft } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../../core/auth.jsx'
+import { SyncBadge } from '../account/AccountPage.jsx'
 import { Page, Card, Button, Field, Input, Toast, cx } from '../../components/ui.jsx'
 import { allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } from '../../core/modules.js'
 import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } from '../../core/storage.js'
@@ -20,6 +23,7 @@ export default function SettingsPage() {
   const [toast, setToast] = useState('')
   const [wipeArmed, setWipeArmed] = useState(false)
   const fileRef = useRef()
+  const { cloudEnabled, user } = useAuth()
 
   const doExport = async () => {
     const data = await exportBackup()
@@ -35,6 +39,19 @@ export default function SettingsPage() {
 
   return (
     <Page title="الإعدادات" subtitle="الأقسام، البيانات، والنسخ الاحتياطي" back="/" icon={Settings}>
+      {cloudEnabled && (
+        <Link to="/account" className="block mb-4">
+          <Card className="p-3 flex items-center gap-3 active:scale-[.99] transition">
+            <span className="grid place-items-center size-11 rounded-xl bg-maroon-700 text-white font-extrabold shrink-0">{user ? (profile.name || user.email || '?').trim().charAt(0).toUpperCase() : <UserRound size={20} />}</span>
+            <div className="flex-1 min-w-0">
+              <p className="font-extrabold">{user ? 'حسابي' : 'سجّل دخولك (اختياري)'}</p>
+              {user ? <p className="text-xs text-ink/55 truncate" dir="ltr">{user.email}</p> : <p className="text-xs text-ink/55">زامن بياناتك بين أجهزتك — أو كمّل كضيف</p>}
+              {user && <SyncBadge className="mt-1" />}
+            </div>
+            <ChevronLeft size={20} className="text-ink/40" />
+          </Card>
+        </Link>
+      )}
       <Card className="p-4 mb-4">
         <Field label="اسمك (للترحيب)"><Input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} placeholder="مثال: هيل" /></Field>
       </Card>
@@ -55,7 +72,7 @@ export default function SettingsPage() {
 
       <h2 className="font-extrabold mb-2">بياناتك</h2>
       <Card className="p-4 mb-4 space-y-2">
-        <p className="text-sm text-ink/60">كل بياناتك محفوظة على هذا الجهاز فقط (localStorage + IndexedDB) — بدون حساب وبدون خادم.</p>
+        <p className="text-sm text-ink/60">{user ? 'بياناتك محفوظة على هذا الجهاز وتتزامن مع حسابك تلقائيًا. المسح هنا ينمسح من حسابك بعد.' : 'كل بياناتك محفوظة على هذا الجهاز فقط (localStorage + IndexedDB) — بدون حساب وبدون خادم.'}</p>
         <Button variant="soft" className="w-full" onClick={() => { const n = clearDemoData(); notifyAll(); setToast(n ? `حُذف ${n} عنصر تجريبي ✓` : 'لا توجد بيانات تجريبية') }}><FlaskConical size={17} />مسح البيانات التجريبية</Button>
         <Button variant="outline" className="w-full" onClick={() => { writeJSON('core', 'seeded', {}); seedDemoData(); notifyAll(); setToast('أُعيدت البيانات التجريبية ✓') }}><FlaskConical size={17} />إعادة البيانات التجريبية</Button>
         <div className="grid grid-cols-2 gap-2">
@@ -86,9 +103,9 @@ export default function SettingsPage() {
         <p>📝 تحويل الكلام لنص: <b>{speechToTextSupported() ? 'مدعوم (تجريبي)' : 'غير مدعوم هنا'}</b> — في آيفون قد لا يعمل داخل التطبيق المثبّت؛ الصوت يُحفظ دائمًا.</p>
         <p>🗺️ الخريطة: OpenStreetMap — بدون مفتاح.</p>
         <p>🔔 إشعارات الوثائق: <b>{typeof Notification !== 'undefined' ? 'مدعومة عند فتح التطبيق' : 'غير مدعومة هنا'}</b> — لا يوجد خادم Push، لذا التذكير المضمون عبر «تصدير للتقويم».</p>
-        <p className="text-ink/60">يحتاج مفتاح API: إعادة صياغة السيرة بالذكاء الاصطناعي (YOUR_API_KEY_HERE في src/modules/cv/ai.js)، البحث عن أماكن (Google Places)، فك روابط Google المختصرة، مزامنة سحابية بين الأجهزة، إشعارات Push بخادم، تحويل العملات، الطقس الدقيق للشنطة.</p>
+        <p className="text-ink/60">يحتاج مفتاح API: إعادة صياغة السيرة بالذكاء الاصطناعي (YOUR_API_KEY_HERE في src/modules/cv/ai.js)، البحث عن أماكن (Google Places)، فك روابط Google المختصرة، إشعارات Push بخادم، تحويل العملات، الطقس الدقيق للشنطة.</p>
       </Card>
-      <p className="text-center text-xs text-ink/40 pb-4">يومي v1.0</p>
+      <p className="text-center text-xs text-ink/40 pb-4">يومي v1.1</p>
       <Toast message={toast} onDone={() => setToast('')} />
     </Page>
   )

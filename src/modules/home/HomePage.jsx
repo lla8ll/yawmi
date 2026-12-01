@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Settings, FlaskConical, X } from 'lucide-react'
+import { Settings, FlaskConical, X, UserRound } from 'lucide-react'
+import { useAuth } from '../../core/auth.jsx'
 import { IconButton, Button, Card } from '../../components/ui.jsx'
 import { useEnabledModules, clearDemoData, hasDemoData } from '../../core/modules.js'
 import { notifyAll, useStore } from '../../core/storage.js'
@@ -12,6 +13,7 @@ export default function HomePage() {
   const modules = useEnabledModules()
   const [profile] = useStore('core', 'profile', { name: '' })
   const [demoHidden, setDemoHidden] = useState(false)
+  const { cloudEnabled, user } = useAuth()
   const demo = hasDemoData() && !demoHidden
   const widgets = modules.filter((m) => m.homeWidget && m.id !== 'home').sort((a, b) => (a.widgetOrder ?? a.order) - (b.widgetOrder ?? b.order))
   const full = widgets.filter((m) => m.widgetSize !== 'half')
@@ -26,7 +28,17 @@ export default function HomePage() {
               <img src="/favicon.svg" alt="" className="size-9 rounded-xl ring-2 ring-white/20" />
               <span className="font-extrabold text-xl">يومي</span>
             </div>
-            <Link to="/settings"><IconButton label="الإعدادات" className="text-white hover:bg-white/10"><Settings size={21} /></IconButton></Link>
+            <div className="flex items-center gap-1">
+              {cloudEnabled && (user ? (
+                <Link to="/account" aria-label="حسابي" title={user.email} className="relative grid place-items-center size-9 rounded-full bg-white/15 font-extrabold hover:bg-white/25">
+                  {(profile.name || user.email || '?').trim().charAt(0).toUpperCase()}
+                  <span className="absolute -bottom-0.5 -end-0.5 size-3 rounded-full bg-emerald-400 ring-2 ring-maroon-700" />
+                </Link>
+              ) : (
+                <Link to="/account" className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white/15 text-sm font-bold hover:bg-white/25"><UserRound size={16} />دخول</Link>
+              ))}
+              <Link to="/settings"><IconButton label="الإعدادات" className="text-white hover:bg-white/10"><Settings size={21} /></IconButton></Link>
+            </div>
           </div>
           <p className="mt-5 text-2xl font-extrabold">{greeting()}{profile.name ? ` يا ${profile.name}` : ''} 👋</p>
           <p className="text-sm text-white/75 mt-1">{fmtDate(new Date())} · {fmtHijri()}</p>
