@@ -31,9 +31,9 @@ React 19 + Vite 8 + Tailwind 4 + vite-plugin-pwa (Workbox) + Leaflet/react-leafl
 - **اختبار:** `scripts/auth-sync-test.mjs` (23 فحص: عزل RLS، رفع/سحب بين جهازين، الملفات، الخروج).
 
 ### خطوات يدوية قبل النشر (لوحة Supabase → Authentication)
-> ⏳ حتى الآن: لم تُضبط بعد (أدوات Supabase المتاحة ما فيها إعدادات Auth) — هيل اختار الحل المؤقت: إيقاف «Confirm email» + روابط الرجوع.
-1. **URL Configuration:** Site URL = `https://yawmi-3bot-ai.vercel.app`، وRedirect URLs: `https://yawmi-3bot-ai.vercel.app/**`، `https://yawmi-iota.vercel.app/**`، `http://localhost:5173/**`، `http://localhost:4173/**` (أدوات الربط ما تسمح بتعديلها).
-2. **الإيميل:** تأكيد الإيميل مفعّل. خادم الإيميل الافتراضي في Supabase محدود جدًا (رسائل قليلة بالساعة ولأعضاء الفريق فقط) — لازم SMTP خاص (Resend/SendGrid…) قبل فتح التسجيل للناس، أو تعطيل «Confirm email» مؤقتًا.
+> ✅ تم 2026-12-01 (من لوحة Supabase): Confirm email موقوف (الحل المؤقت باختيار هيل)، Site URL و Redirect URLs مضبوطة. تحقّق: `mailer_autoconfirm=true`، وتسجيل حساب جديد من الموقع الحي دخل مباشرة وتزامن (ثم حُذف).
+1. ~~**URL Configuration:**~~ ✅ Site URL = `https://yawmi-3bot-ai.vercel.app`، وRedirect URLs: `https://yawmi-3bot-ai.vercel.app/**`، `https://yawmi-iota.vercel.app/**`، `http://localhost:5173/**`، `http://localhost:4173/**` (أدوات الربط ما تسمح بتعديلها).
+2. **الإيميل:** ✅ «Confirm email» موقوف مؤقتًا. لإعادته لاحقًا: خادم الإيميل الافتراضي في Supabase محدود جدًا (رسائل قليلة بالساعة ولأعضاء الفريق فقط) — يلزم SMTP خاص (Resend/SendGrid…) بدومين باسمك، ثم إعادة تفعيل «Confirm email».
 3. **Google/Apple:** غير مضافين. يحتاجون OAuth Client من Google Cloud / Apple Developer (Services ID + مفتاح) يُضاف في Authentication → Providers، وبعدها نضيف الأزرار.
 4. ~~Vercel env + النشر~~ — تم 2026-12-01.
 
