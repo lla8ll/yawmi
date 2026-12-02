@@ -68,7 +68,7 @@ await go(carUrl + '?tab=papers'); await soon('قراءة التواريخ من �
 await go('/vehicles'); await page.getByText('السكوتر (تجريبي)').click(); await page.waitForTimeout(600); await soon('رموز أعطال السكوتر ومعانيها')
 
 // الإعدادات
-await go('/settings'); await soon('نسخة احتياطية مشفّرة بكلمة مرور'); await soon('تنبيهات تصلك والتطبيق مقفل (Push)'); await soon('الواجهة باللغة الإنجليزية', 'settings')
+await go('/settings'); await soon('تنبيهات تصلك والتطبيق مقفل (Push)'); await soon('الواجهة باللغة الإنجليزية', 'settings')
 
 const real = errors.filter((e) => !/Download the React DevTools|Service Worker registration blocked by Playwright/.test(e))
 ok(!real.length, `no console errors/warnings${real.length ? ': ' + real.join(' | ') : ''}`)

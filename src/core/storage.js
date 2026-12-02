@@ -1,5 +1,6 @@
 // طبقة التخزين المحلي: localStorage للبيانات الصغيرة (JSON) و IndexedDB للملفات (صور، صوت)
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { mergeStoredValues } from './backup.js'
 import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys, createStore } from 'idb-keyval'
 
 const PREFIX = 'yawmi:'
@@ -157,10 +158,25 @@ export async function exportBackup() {
   return { app: 'yawmi', version: 1, exportedAt: new Date().toISOString(), data, files }
 }
 
-export async function importBackup(obj) {
+/**
+ * يستعيد نسخة احتياطية.
+ * mode = 'merge' (الافتراضي): يُبقي ما على الجهاز، وتفوز النسخة عند تطابق المفتاح (القوائم تُدمج بالـ id).
+ * mode = 'replace': يستبدل كل بيانات التطبيق وملفاته بمحتوى النسخة.
+ */
+export async function importBackup(obj, { mode = 'merge' } = {}) {
   if (!obj || obj.app !== 'yawmi') throw new Error('ملف غير صالح')
+  const incoming = Object.entries(obj.data || {}).filter(([k]) => k.startsWith(PREFIX))
+  const incomingKeys = new Set(incoming.map(([k]) => k))
   const touched = []
-  for (const [k, v] of Object.entries(obj.data || {})) if (k.startsWith(PREFIX)) { localStorage.setItem(k, v); touched.push(k) }
+  if (mode === 'replace') {
+    for (const k of allAppKeys()) if (!incomingKeys.has(k)) { localStorage.removeItem(k); touched.push(k) }
+    const keepFiles = new Set(Object.keys(obj.files || {}))
+    for (const k of await listBlobKeys()) if (!keepFiles.has(k)) await deleteBlob(k)
+  }
+  for (const [k, v] of incoming) {
+    localStorage.setItem(k, mode === 'merge' ? mergeStoredValues(localStorage.getItem(k), v) : v)
+    touched.push(k)
+  }
   touchKeys(touched)
   for (const [k, dataUrl] of Object.entries(obj.files || {})) {
     const blob = await (await fetch(dataUrl)).blob()
