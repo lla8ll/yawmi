@@ -1,5 +1,6 @@
 import { useStore, useCollection } from '../../core/storage.js'
 import { todayISO, addDaysISO, daysBetween } from '../../core/format.js'
+import { formatCount } from '../../core/plural.js'
 
 export const NS = 'huqooq'
 export const ACCENT = '#7c3aed'
@@ -87,7 +88,7 @@ export const FILTERS = [
   { id: 'closed', label: 'المغلق', test: (e) => !isOpen(e) },
   { id: 'all', label: 'الكل', test: () => true },
 ]
-export const dueLabel = (iso) => { const d = daysBetween(todayISO(), iso); return d < 0 ? `متأخر ${-d} يوم` : d === 0 ? 'اليوم' : `بعد ${d} يوم` }
+export const dueLabel = (iso) => { const d = daysBetween(todayISO(), iso); return d < 0 ? `متأخر ${formatCount(-d, 'day', { oblique: true })}` : d === 0 ? 'اليوم' : `بعد ${formatCount(d, 'day', { oblique: true })}` }
 
 // قفل محلي بالرمز (PBKDF2) — يمنع الفتح العابر فقط، وليس تشفيرًا ولا حماية قانونية
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
