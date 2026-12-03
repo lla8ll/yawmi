@@ -14,6 +14,7 @@ import { ACCENT, NS, useSettings, useLocation, useRelatives, useSadaqat, useZaka
 import { formatCount } from '../../core/plural.js'
 import ContactsImport from './ContactsImport.jsx'
 import QiyamSection from './QiyamSection.jsx'
+import HealthSection from './HealthSection.jsx'
 
 const SECTIONS = [
   { id: 'rahim', label: 'صلة الرحم', icon: HeartHandshake },
@@ -21,6 +22,7 @@ const SECTIONS = [
   { id: 'zakat', label: 'الزكاة', icon: Coins },
   { id: 'qibla', label: 'اتجاه القبلة', icon: Compass },
   { id: 'qiyam', label: 'قيام الليل', icon: MoonSoon },
+  { id: 'health', label: 'صحتي', icon: Activity },
   { id: 'ibadat', label: 'عباداتي الخاصة', icon: EyeOff },
   { id: 'harvest', label: 'حصاد الأسبوع', icon: BarChart3 },
   { id: 'settings', label: 'إعدادات القسم', icon: Settings2 },
@@ -234,7 +236,7 @@ function SettingsSec() {
   )
 }
 
-const COMPS = { rahim: Rahim, sadaqa: Sadaqa, zakat: Zakat, qibla: Qibla, qiyam: QiyamSection, ibadat: Ibadat, harvest: Harvest, settings: SettingsSec }
+const COMPS = { rahim: Rahim, sadaqa: Sadaqa, zakat: Zakat, qibla: Qibla, qiyam: QiyamSection, health: HealthSection, ibadat: Ibadat, harvest: Harvest, settings: SettingsSec }
 export default function MoreTab() {
   const [open, setOpen] = useState(null)
   const sec = SECTIONS.find((x) => x.id === open)
@@ -250,7 +252,6 @@ export default function MoreTab() {
         { icon: GraduationCap, title: 'أدلة فقهية مصوّرة (صفة الصلاة والوضوء…)' },
         { icon: Flower2, title: 'قسم خاص بالنساء' },
         { icon: Users, title: 'تحدّي العائلة بالكود' },
-        { icon: Activity, title: 'الصحة: النوم والخطوات والوزن' },
       ]} />
       <Sheet open={!!open} onClose={() => setOpen(null)} title={sec?.label}>{C && <C />}</Sheet>
     </div>
