@@ -1,4 +1,4 @@
-// v1.2.1 — يتأكد أن كل ميزة «قريباً» ظاهرة، معطّلة، والضغط عليها يعرض «هذه الميزة قيد التطوير» بدون أخطاء.
+// v1.2.1 (حُدِّث في v1.4.0 بعد تفعيل الميزات التي لا تحتاج مفاتيح) — يتأكد أن كل ميزة «قريباً» ظاهرة، معطّلة، والضغط عليها يعرض «هذه الميزة قيد التطوير» بدون أخطاء.
 // BASE=https://yawmi-3bot-ai.vercel.app PREFIX=live-v1.2.1 node scripts/v121-soon-test.mjs
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
@@ -41,18 +41,14 @@ await shot('home')
 
 // سكينة
 await go('/sakina?tab=adhkar&cat=sabah'); await soon('استمع للذكر بصوت قارئ', 'sakina-adhkar-audio')
-await go('/sakina?tab=adhkar'); await soon('أضف ذكرًا بالصوت أو استورده من ملف')
-await go('/sakina?tab=fasting'); await soon('وضع رمضان الكامل (التراويح، العشر الأواخر، ليلة القدر)')
 await go('/sakina?tab=wird'); await soon('المصحف للقراءة داخل التطبيق + التدبّر'); await soon('تلاوات القرّاء والاستماع', 'sakina-wird-mushaf')
 await go('/sakina?tab=more')
-for (const t of ['أدلة فقهية مصوّرة (صفة الصلاة والوضوء…)', 'قيام الليل — تذكير ومتابعة', 'قسم خاص بالنساء', 'تحدّي العائلة بالكود']) await soon(t)
-await soon('الصحة: النوم والخطوات والوزن', 'sakina-more-toast')
-await openMore('صلة الرحم'); await soon('استيراد الأقارب من جهات الاتصال')
+for (const t of ['أدلة فقهية مصوّرة (صفة الصلاة والوضوء…)', 'قسم خاص بالنساء']) await soon(t)
+await soon('تحدّي العائلة بالكود', 'sakina-more-toast')
 await openMore('إعدادات القسم'); await soon('تنبيهات والتطبيق مقفل (Push)')
 
 // حقوقي
 await go('/dues?new=1'); await soon('تعبئة المبلغ والتاريخ تلقائيًا من صورة الإيصال', 'dues-receipt')
-await go('/dues'); await page.getByText('أسعار الصرف (تقديرية').click(); await page.waitForTimeout(400); await soon('أسعار الصرف المباشرة (تحديث تلقائي)', 'dues-rates')
 await go('/dues?tab=ledger'); await page.getByRole('button', { name: /أحمد/ }).first().click(); await page.waitForTimeout(500)
 await soon('رابط كشف يتحدّث تلقائيًا')
 await go('/dues?tab=will'); await soon('فتح الوصية للوصي عند طلبه — مع تنبيهات لك ومهلة رفض', 'dues-will-executor'); await soon('رمز سري خاص بالوصي')
@@ -60,7 +56,7 @@ await go('/dues?tab=will'); await soon('فتح الوصية للوصي عند ط
 // مركباتي
 await go('/vehicles'); await page.getByText('لاندكروزر (تجريبي)').click(); await page.waitForTimeout(600)
 const carUrl = page.url().replace(BASE, '').split('?')[0]
-await soon('دليل لمبات الطبلون وأكواد الأعطال', 'vehicles-car-soon'); await soon('قراءة العداد والفواتير من الصور بالذكاء الاصطناعي')
+await soon('قراءة العداد والفواتير من الصور بالذكاء الاصطناعي', 'vehicles-car-soon')
 await page.getByTestId('odometer').click(); await page.waitForTimeout(400); await soon('قراءة رقم العداد من الصورة تلقائيًا', 'vehicles-odometer')
 await go(carUrl + '?tab=service'); await page.getByRole('button', { name: 'تم ✓' }).first().click(); await page.waitForTimeout(400); await soon('تعبئة الصيانة من صورة فاتورة الورشة')
 await go(carUrl + '?tab=energy'); await soon('تعبئة من صورة فاتورة المحطة', 'vehicles-fuel')

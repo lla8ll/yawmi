@@ -41,6 +41,16 @@ describe('formatCount — وحدات أخرى', () => {
   it('وحدة غير معروفة تُرمى', () => expect(() => formatCount(1, 'x')).toThrow())
 })
 
+describe('formatCount — وحدات v1.4', () => {
+  it('جهة اتصال', () => {
+    expect([1, 2, 5, 12].map((n) => formatCount(n, 'contact'))).toEqual(['جهة اتصال واحدة', 'جهتا اتصال', '5 جهات اتصال', '12 جهة اتصال'])
+    expect(formatCount(2, 'contact', { oblique: true })).toBe('جهتي اتصال')
+  })
+  it('ليلة', () => { expect([1, 2, 3, 11].map((n) => formatCount(n, 'night'))).toEqual(['ليلة واحدة', 'ليلتان', '3 ليالٍ', '11 ليلة']); expect(unitWord(2, 'night')).toBe('ليلتان') })
+  it('ركعة', () => { expect([1, 2, 8, 20].map((n) => formatCount(n, 'rakah'))).toEqual(['ركعة واحدة', 'ركعتان', '8 ركعات', '20 ركعة']) })
+  it('خطوة', () => { expect([1, 2, 5, 8000].map((n) => formatCount(n, 'step'))).toEqual(['خطوة واحدة', 'خطوتان', '5 خطوات', '8,000 خطوة']) })
+})
+
 describe('unitWord — الكلمة وحدها', () => {
   it.each([[1, 'يوم'], [2, 'يومان'], [3, 'أيام'], [10, 'أيام'], [11, 'يومًا'], [40, 'يومًا']])('%i → %s', (n, w) => expect(unitWord(n, 'day')).toBe(w))
   it('الجر', () => expect(unitWord(2, 'day', { oblique: true })).toBe('يومين'))
