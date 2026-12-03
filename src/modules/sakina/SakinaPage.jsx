@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { MoonStar, Sunrise, BookOpen, CalendarDays, Sparkles, Check, ChevronLeft, ChevronRight, RotateCcw, Plus, Minus, Info, CalendarPlus, Lightbulb, Clock, MapPin, BellRing } from 'lucide-react'
 import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Empty, DeleteButton, Toast, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
-import { Headphones, Mic, BookMarked, Music2, Moon } from 'lucide-react'
+import { Headphones, Mic, BookMarked, Music2 } from 'lucide-react'
 import { fmtDate, fmtTime, todayISO } from '../../core/format.js'
 import { fmtHijri } from '../../core/format.js'
 import { downloadIcs } from '../../core/ics.js'
@@ -13,6 +13,7 @@ import { prayerTimes, nextPrayer, fmtCountdown } from './prayer.js'
 import { fastingInfo, upcomingFasts, addDays, FAST_TYPES } from './fasting.js'
 import { ACCENT, NS, useSettings, useLocation, useNow, useDayLog, useCustomAdhkar, useKhatmas, useQada, useIbadat, planNow, isQuiet, khatmaToday, MUSHAF_PAGES } from './store.js'
 import MoreTab from './MoreTab.jsx'
+import RamadanPanel from './RamadanPanel.jsx'
 import { DhikrFileImport, DictatedTextarea } from './DhikrImport.jsx'
 import { formatCount } from '../../core/plural.js'
 
@@ -89,7 +90,7 @@ function TodayTab({ go }) {
             </div>
           ))}
         </div>
-        {ramadan && <p className="text-sm mt-2 font-bold">🌙 السحور حتى {fmtTime(times[0].time)} · الإفطار {fmtTime(times[4].time)}</p>}
+        {ramadan && <div className="flex items-center justify-between gap-2 mt-2"><p className="text-sm font-bold">🌙 السحور حتى {fmtTime(times[0].time)} · الإفطار {fmtTime(times[4].time)}</p><Button size="sm" variant="soft" onClick={() => go('fasting')} data-testid="open-ramadan">لوحة رمضان</Button></div>}
       </Card>
       <Card className="p-4">
         <p className="text-sm text-ink/60 mb-1">الآن</p>
@@ -212,6 +213,7 @@ function FastingTab() {
   const WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
   return (
     <div>
+      <RamadanPanel />
       <Tabs tabs={[{ id: 'week', label: 'أسبوع' }, { id: 'month', label: '٣٠ يومًا' }]} value={mode} onChange={setMode} />
       <div className="space-y-2">
         {days.map((d) => {
@@ -240,7 +242,6 @@ function FastingTab() {
           <Button size="sm" variant="soft" disabled={qada.done >= qada.owed} onClick={() => setQada({ ...qada, done: qada.done + 1 })}><Check size={14} />قضيت</Button>
         </div>
       </Card>
-      <ComingSoon className="mt-3" icon={Moon} title="وضع رمضان الكامل (التراويح، العشر الأواخر، ليلة القدر)" />
       <Button variant="soft" className="w-full mt-3" onClick={exportIcs}><CalendarPlus size={17} />أضف أيام الصيام لتقويم جوالك (.ics)</Button>
       <p className="text-[11px] text-ink/50 mt-2">التواريخ حسب تقويم أم القرى، وقد تختلف يومًا حسب رؤية الهلال. الاثنين والخميس لا يُذكّر بهما داخل رمضان.</p>
       <Toast message={toast} onDone={() => setToast('')} />
