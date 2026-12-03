@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { MoonStar, Sunrise, BookOpen, CalendarDays, Sparkles, Check, ChevronLeft, ChevronRight, RotateCcw, Plus, Minus, Info, CalendarPlus, Lightbulb, Clock, MapPin, BellRing } from 'lucide-react'
-import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Empty, DeleteButton, Toast, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
+import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Empty, DeleteButton, Toast, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
 import { Headphones, Mic, BookMarked, Music2 } from 'lucide-react'
 import { fmtDate, fmtTime, todayISO } from '../../core/format.js'
 import { fmtHijri } from '../../core/format.js'

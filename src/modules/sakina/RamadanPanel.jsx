@@ -4,7 +4,7 @@ import { Card, Button, Chip, Input, Toast, cx } from '../../components/ui.jsx'
 import { fmtDate, fmtTime, todayISO } from '../../core/format.js'
 import { downloadIcs } from '../../core/ics.js'
 import { useStore } from '../../core/storage.js'
-import { formatCount } from '../../core/plural.js'
+import { formatCount, unitWord } from '../../core/plural.js'
 import { fajrMaghrib, fmtCountdown } from './prayer.js'
 import { addDays } from './fasting.js'
 import { ACCENT, NS, useLocation, useNow } from './store.js'
@@ -113,7 +113,7 @@ export default function RamadanPanel() {
       <Card className="p-4">
         <p className="font-extrabold mb-2">حصادي في رمضان</p>
         <div className="grid grid-cols-4 gap-2 text-center" data-testid="ramadan-stats">
-          {[['صمت', stats.fasted, `من ${st.length}`], ['تراويح', stats.tarawih, 'ليلة'], ['إحياء', stats.qiyam, 'ليلة'], ['اعتكاف', stats.itikaf, 'ليلة']].map(([l, v, sub]) => (
+          {[['صمت', stats.fasted, `من ${st.length}`], ['تراويح', stats.tarawih, unitWord(stats.tarawih, 'night')], ['إحياء', stats.qiyam, unitWord(stats.qiyam, 'night')], ['اعتكاف', stats.itikaf, unitWord(stats.itikaf, 'night')]].map(([l, v, sub]) => (
             <div key={l} className="rounded-xl bg-sand-50 p-2"><p className="text-xl font-extrabold">{v}</p><p className="text-[11px] font-bold">{l}</p><p className="text-[10px] text-ink/50">{sub}</p></div>
           ))}
         </div>

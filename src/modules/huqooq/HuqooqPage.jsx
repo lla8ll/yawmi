@@ -184,7 +184,7 @@ function EntryRow({ e, person, onClick }) {
   )
 }
 
-function Summary({ entries, people, rates, setRates, openEntry, onNew }) {
+function Summary({ entries, people, rates, openEntry, onNew }) {
   const open = entries.filter(isOpen)
   const lend = netByCurrency(open.filter((e) => e.dir === 'lend'))
   const borrow = netByCurrency(open.filter((e) => e.dir === 'borrow'))
@@ -276,7 +276,7 @@ export default function HuqooqPage({ module }) {
   const tab = params.get('tab') || 'summary'
   const entries = useEntries()
   const people = usePeople()
-  const [rates, setRates] = useRates()
+  const [rates] = useRates()
   useAutoRates()
   const [newOpen, setNewOpen] = useNewParam()
   const [preset, setPreset] = useState(null)
@@ -296,7 +296,7 @@ export default function HuqooqPage({ module }) {
         { id: 'summary', label: 'الملخص', icon: LayoutDashboard }, { id: 'ledger', label: 'الدفتر', icon: BookUser, count: entries.items.filter(isOpen).length },
         { id: 'occasions', label: 'المناسبات', icon: Gift }, { id: 'will', label: 'الوصية', icon: ScrollText },
       ]} />
-      {tab === 'summary' && <Summary entries={entries.items} people={people.items} rates={rates} setRates={setRates} openEntry={setDetail} onNew={onNew} />}
+      {tab === 'summary' && <Summary entries={entries.items} people={people.items} rates={rates} openEntry={setDetail} onNew={onNew} />}
       {tab === 'ledger' && <Ledger entries={entries.items} people={people.items} rates={rates} openEntry={setDetail} openPerson={setPerson} />}
       {tab === 'occasions' && <Occasions />}
       {tab === 'will' && <WillTab entries={entries.items} rates={rates} />}

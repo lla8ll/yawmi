@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Moon, CalendarPlus, BellRing, Check } from 'lucide-react'
 import { useState } from 'react'
-import { Card, Button, Chip, Input, Checkbox, Toast, cx } from '../../components/ui.jsx'
+import { Card, Button, Input, Checkbox, Toast, cx } from '../../components/ui.jsx'
 import { fmtTime, todayISO } from '../../core/format.js'
 import { downloadIcs } from '../../core/ics.js'
 import { useStore } from '../../core/storage.js'
