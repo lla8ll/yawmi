@@ -36,7 +36,7 @@ export function DhikrFileImport({ existing, onImport }) {
         {prev && (<>
           <p className="text-xs text-ink/60 mb-2">{prev.duplicates ? `استُبعد ${formatCount(prev.duplicates, 'dhikr')} موجودة عندك. ` : ''}{prev.rejected ? `أُهمل ${formatCount(prev.rejected, 'record')} غير صالح. ` : ''}{prev.truncated ? `اقتُصر على أول ٢٠٠ ذكر. ` : ''}راجع القائمة قبل الاستيراد:</p>
           <ul className="space-y-1.5 max-h-72 overflow-y-auto">
-            {prev.fresh.map((d, i) => <li key={i} className="rounded-xl bg-white border border-sand-100 p-2 text-sm flex gap-2"><span className="flex-1">{d.text}</span><span className="text-ink/50 shrink-0">×{d.count}</span></li>)}
+            {prev.fresh.map((d, i) => <li key={i} className="rounded-xl bg-white border border-sand-100 p-2 text-sm flex gap-2"><span className="flex-1">{d.text}</span><span className="text-ink/50 shrink-0" dir="ltr">×{d.count}</span></li>)}
           </ul>
         </>)}
       </Sheet>
