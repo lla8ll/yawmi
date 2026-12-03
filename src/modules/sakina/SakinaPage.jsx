@@ -13,6 +13,7 @@ import { prayerTimes, nextPrayer, fmtCountdown } from './prayer.js'
 import { fastingInfo, upcomingFasts, addDays, FAST_TYPES } from './fasting.js'
 import { ACCENT, NS, useSettings, useLocation, useNow, useDayLog, useCustomAdhkar, useKhatmas, useQada, useIbadat, planNow, isQuiet, khatmaToday, MUSHAF_PAGES } from './store.js'
 import MoreTab from './MoreTab.jsx'
+import { DhikrFileImport, DictatedTextarea } from './DhikrImport.jsx'
 import { formatCount } from '../../core/plural.js'
 
 export const CATS = [
@@ -180,12 +181,15 @@ function AdhkarTab({ initial }) {
           </button>
         ))}
       </div>
-      <div className="flex items-center justify-between mt-5 mb-2"><h3 className="font-extrabold">أذكاري الخاصة</h3><Button size="sm" variant="soft" onClick={() => setAdd(true)}><Plus size={15} />ذكر</Button></div>
+      <div className="flex items-center justify-between mt-5 mb-2"><h3 className="font-extrabold">أذكاري الخاصة</h3><Button size="sm" variant="soft" onClick={() => setAdd(true)} data-testid="dhikr-add"><Plus size={15} />ذكر</Button></div>
       {custom.items.map((x) => <Card key={x.id} className="p-3 mb-2 flex gap-2 items-start"><p className="flex-1 text-sm">{x.text} <span className="text-ink/50">(×{x.count})</span></p><DeleteButton label="" onConfirm={() => custom.remove(x.id)} /></Card>)}
-      <ComingSoon className="mt-2" icon={Mic} title="أضف ذكرًا بالصوت أو استورده من ملف" />
+      <div className="flex gap-2 flex-wrap mt-2">
+        <DhikrFileImport existing={custom.items} onImport={(list) => list.forEach((d) => custom.add(d))} />
+        <Button variant="soft" onClick={() => setAdd(true)} data-testid="dhikr-voice-btn"><Mic size={16} />بالصوت</Button>
+      </div>
       <p className="text-xs text-ink/50 mt-3">النصوص حرفيًا من «حصن المسلم» مع الحاشية (المصدر/التخريج) من الكتاب نفسه.</p>
       <Sheet open={add} onClose={() => setAdd(false)} title="ذكر خاص" footer={<Button className="w-full" disabled={!f.text.trim()} onClick={() => { custom.add({ text: f.text.trim(), count: Math.max(1, +f.count || 1) }); setF({ text: '', count: 1 }); setAdd(false) }}>حفظ</Button>}>
-        <Field label="النص"><Textarea value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} /></Field>
+        <Field label="النص"><DictatedTextarea value={f.text} onChange={(t) => setF({ ...f, text: t })} /></Field>
         <Field label="العدد"><Input type="number" min="1" value={f.count} onChange={(e) => setF({ ...f, count: e.target.value })} /></Field>
       </Sheet>
     </div>
