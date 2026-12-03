@@ -6,6 +6,7 @@ import { useCollection } from '../../core/storage.js'
 import { downloadIcs } from '../../core/ics.js'
 import { useNewParam } from '../../core/hooks.js'
 import { fmtDate, todayISO, daysBetween, toDate } from '../../core/format.js'
+import { formatCount } from '../../core/plural.js'
 
 export const CATS = [
   { id: 'health', label: 'صحة', emoji: '🩺', color: '#0f766e' },
@@ -58,7 +59,7 @@ function ApptCard({ a, onEdit, onDelete }) {
         </div>
         <button className="flex-1 min-w-0 text-start" onClick={onEdit}>
           <p className="font-extrabold truncate">{c.emoji} {a.title} <DemoBadge show={a.demo} /></p>
-          <p className="text-xs text-ink/60">{fmtDate(a.date, { weekday: 'long' })} · {a.time}{d === 0 ? ' · اليوم' : d === 1 ? ' · غدًا' : d > 1 ? ` · بعد ${d} أيام` : ''}</p>
+          <p className="text-xs text-ink/60">{fmtDate(a.date, { weekday: 'long' })} · {a.time}{d === 0 ? ' · اليوم' : d === 1 ? ' · غدًا' : d > 1 ? ` · بعد ${formatCount(d, 'day', { oblique: true })}` : ''}</p>
           {a.location && <p className="text-xs text-ink/50 flex items-center gap-1 mt-0.5"><MapPin size={12} />{a.location}</p>}
         </button>
       </div>

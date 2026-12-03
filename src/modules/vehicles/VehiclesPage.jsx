@@ -12,6 +12,7 @@ import { saveBlob, compressImage, uid, useBlobUrl } from '../../core/storage.js'
 import { permission, askPermission, notifyOnce, canNotify } from '../../core/notify.js'
 import { useRecorder, recordingSupported, fmtDur } from '../agenda/recorder.js'
 import { ACCENT, NS, TYPES, typeOf, PAPERS, tasksFor, taskStatus, fuelStats, monthlySpend, chargeStats, useVehicles, useServices, useFuel, useCharges, useTrips, usePapers, useVNotes } from './store.js'
+import { formatCount } from '../../core/plural.js'
 
 const km = (n) => `${Math.round(n).toLocaleString('en-US')} كم`
 const ST = { late: { label: 'متأخر', cls: 'bg-red-100 text-red-700', bar: '#dc2626' }, soon: { label: 'قريب', cls: 'bg-amber-100 text-amber-700', bar: '#f59e0b' }, ok: { label: 'جيد', cls: 'bg-emerald-100 text-emerald-700', bar: '#059669' } }
@@ -200,7 +201,7 @@ function Overview({ v, vs, services, papers, go, setOdo }) {
   const [t, setT] = useState({ purpose: '', startOdo: '', endOdo: '' })
   return (
     <div className="space-y-3">
-      {urgent.slice(0, 2).map(({ t: tk, s }) => <button key={tk.id} className="w-full text-start" onClick={() => go('service')}><Card className={cx('p-3 flex items-center gap-2', s.status === 'late' ? 'bg-red-50 border-red-100' : 'bg-amber-50 border-amber-100')}><AlertTriangle size={17} className={s.status === 'late' ? 'text-red-600' : 'text-amber-600'} /><span className="flex-1 text-sm font-bold">{tk.emoji} {tk.label} — {s.status === 'late' ? 'متأخر' : 'قريب'}{s.kmLeft != null ? ` · ${s.kmLeft < 0 ? `تجاوز ${km(-s.kmLeft)}` : `باقي ${km(s.kmLeft)}`}` : ''}{s.daysLeft != null ? ` · ${s.daysLeft < 0 ? `منذ ${-s.daysLeft} يوم` : `بعد ${s.daysLeft} يوم`}` : ''}</span></Card></button>)}
+      {urgent.slice(0, 2).map(({ t: tk, s }) => <button key={tk.id} className="w-full text-start" onClick={() => go('service')}><Card className={cx('p-3 flex items-center gap-2', s.status === 'late' ? 'bg-red-50 border-red-100' : 'bg-amber-50 border-amber-100')}><AlertTriangle size={17} className={s.status === 'late' ? 'text-red-600' : 'text-amber-600'} /><span className="flex-1 text-sm font-bold">{tk.emoji} {tk.label} — {s.status === 'late' ? 'متأخر' : 'قريب'}{s.kmLeft != null ? ` · ${s.kmLeft < 0 ? `تجاوز ${km(-s.kmLeft)}` : `باقي ${km(s.kmLeft)}`}` : ''}{s.daysLeft != null ? ` · ${s.daysLeft < 0 ? `منذ ${formatCount(-s.daysLeft, 'day', { oblique: true })}` : `بعد ${formatCount(s.daysLeft, 'day', { oblique: true })}`}` : ''}</span></Card></button>)}
       <Card className="p-4 text-white" style={{ background: 'linear-gradient(160deg,#0c2a43,#0f3d5e)' }}>
         <div className="flex items-start justify-between">
           <div className="size-14 rounded-2xl overflow-hidden bg-white/10 grid place-items-center text-2xl"><BlobImage id={v.photoId} className="size-full object-cover" fallback={typeOf(v.type).emoji} /></div>
@@ -217,7 +218,7 @@ function Overview({ v, vs, services, papers, go, setOdo }) {
       </Card>
       {!ev && fs.worse && <Card className="p-3 bg-red-50 border-red-100 text-sm"><b>الاستهلاك زاد:</b> آخر تعبئة أسوأ من متوسطك بأكثر من ١٥٪. افحص ضغط الكفرات وفلتر الهواء وأسلوب القيادة.</Card>}
       {ev && v.batteryHealth && <Card className="p-3 text-sm">🔋 صحة البطارية: <b>{v.batteryHealth}٪</b> · دورات الشحن: <b>{cs.cycles.toFixed(1)}</b>{cs.whPerKm ? ` · ${cs.whPerKm.toFixed(1)} Wh/كم` : ''}</Card>}
-      {soonPapers.length > 0 && <button className="w-full text-start" onClick={() => go('papers')}><Card className="p-3 bg-sky-50 border-sky-100 text-sm"><b>تجديدات قريبة:</b> {soonPapers.map((p) => `${PAPERS[v.type].find((x) => x.id === p.type)?.label} (${paperLeft(p) < 0 ? 'منتهي' : `${paperLeft(p)} يوم`})`).join('، ')}</Card></button>}
+      {soonPapers.length > 0 && <button className="w-full text-start" onClick={() => go('papers')}><Card className="p-3 bg-sky-50 border-sky-100 text-sm"><b>تجديدات قريبة:</b> {soonPapers.map((p) => `${PAPERS[v.type].find((x) => x.id === p.type)?.label} (${paperLeft(p) < 0 ? 'منتهي' : formatCount(paperLeft(p), 'day')})`).join('، ')}</Card></button>}
       <Card className="p-3">
         <p className="font-extrabold mb-1 flex items-center gap-1.5"><Route size={16} />الرحلات</p>
         {trips.items.filter((x) => x.vehicleId === v.id).slice(0, 4).map((x) => <div key={x.id} className="flex justify-between text-sm py-1 border-t border-sand-100"><span>{x.purpose || 'رحلة'} · {fmtDate(x.date, { day: 'numeric', month: 'short' })}</span><b>{km((x.endOdo || 0) - (x.startOdo || 0))}</b></div>)}
@@ -264,7 +265,7 @@ function ServiceTab({ v, vs, services }) {
                 {s.status !== 'log' && <span className={cx('text-[11px] font-bold rounded-full px-2 py-0.5', ST[s.status].cls)}>{ST[s.status].label}</span>}
               </div>
               {s.status !== 'log' && <div className="h-1.5 rounded-full bg-sand-100 mt-2 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${Math.max(3, Math.min(100, (s.ratio ?? 1) * 100))}%`, background: ST[s.status].bar }} /></div>}
-              <div className="flex gap-2 mt-2"><Button size="sm" variant="soft" onClick={() => setSheet(t)}>تم ✓</Button>{!t.log && <Button size="sm" variant="ghost" onClick={() => setInterval_(t)}><Pencil size={13} />الفترة {t.km ? `${t.km.toLocaleString('en-US')} كم` : ''}{t.km && t.days ? ' / ' : ''}{t.days ? `${t.days} يوم` : ''}</Button>}</div>
+              <div className="flex gap-2 mt-2"><Button size="sm" variant="soft" onClick={() => setSheet(t)}>تم ✓</Button>{!t.log && <Button size="sm" variant="ghost" onClick={() => setInterval_(t)}><Pencil size={13} />الفترة {t.km ? `${t.km.toLocaleString('en-US')} كم` : ''}{t.km && t.days ? ' / ' : ''}{t.days ? formatCount(t.days, 'day') : ''}</Button>}</div>
             </Card>
           ))}
         </div>
@@ -274,7 +275,7 @@ function ServiceTab({ v, vs, services }) {
       {sub === 'history' && (
         <div className="space-y-2">
           {history.map((h) => { const t = tasksFor(v).find((x) => x.id === h.taskId); const wEnd = h.warrantyMonths ? new Date(new Date(`${h.date}T12:00`).setMonth(new Date(`${h.date}T12:00`).getMonth() + h.warrantyMonths)).toISOString().slice(0, 10) : null; return (
-            <Card key={h.id} className="p-3 flex items-center gap-2"><span>{t?.emoji}</span><div className="flex-1"><p className="font-bold text-sm">{t?.label} <DemoBadge show={h.demo} /></p><p className="text-xs text-ink/55">{fmtDate(h.date, { day: 'numeric', month: 'short', year: 'numeric' })} · {km(h.odo || 0)}{h.shop ? ` · ${h.shop}` : ''}{wEnd ? ` · ضمان حتى ${fmtDate(wEnd, { day: 'numeric', month: 'short', year: 'numeric' })}${wEnd < todayISO() ? ' (انتهى)' : ''}` : ''}{h.taskId === 'tires' ? ` · عمر الكفرات ${Math.floor(daysBetween(h.date, todayISO()) / 30)} شهر` : ''}</p></div>{h.cost > 0 && <b className="text-sm">{fmtMoney(h.cost)}</b>}<DeleteButton label="" onConfirm={() => services.remove(h.id)} /></Card>) })}
+            <Card key={h.id} className="p-3 flex items-center gap-2"><span>{t?.emoji}</span><div className="flex-1"><p className="font-bold text-sm">{t?.label} <DemoBadge show={h.demo} /></p><p className="text-xs text-ink/55">{fmtDate(h.date, { day: 'numeric', month: 'short', year: 'numeric' })} · {km(h.odo || 0)}{h.shop ? ` · ${h.shop}` : ''}{wEnd ? ` · ضمان حتى ${fmtDate(wEnd, { day: 'numeric', month: 'short', year: 'numeric' })}${wEnd < todayISO() ? ' (انتهى)' : ''}` : ''}{h.taskId === 'tires' ? ` · عمر الكفرات ${formatCount(Math.floor(daysBetween(h.date, todayISO()) / 30), 'month')}` : ''}</p></div>{h.cost > 0 && <b className="text-sm">{fmtMoney(h.cost)}</b>}<DeleteButton label="" onConfirm={() => services.remove(h.id)} /></Card>) })}
           {!history.length && <Empty icon={Wrench} title="لا سجل بعد" />}
           {history.length > 0 && <p className="text-sm font-bold">إجمالي الصيانة: {fmtMoney(history.reduce((a, h) => a + (h.cost || 0), 0))}</p>}
         </div>
@@ -361,7 +362,7 @@ function PapersTab({ v, papers }) {
           <Card key={p.id} className="p-3 flex items-center gap-3">
             <span className="text-xl">{t.emoji}</span>
             <div className="flex-1"><p className="font-extrabold">{t.label} <DemoBadge show={p.demo} /></p><p className="text-xs text-ink/55">{fmtDate(p.expiry, { day: 'numeric', month: 'long', year: 'numeric' })} · {formatHijri(p.expiry)}</p></div>
-            <span className={cx('text-[11px] font-bold rounded-full px-2 py-0.5', left < 0 ? 'bg-red-100 text-red-700' : left <= 30 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}>{left < 0 ? 'منتهي' : `${left} يوم`}</span>
+            <span className={cx('text-[11px] font-bold rounded-full px-2 py-0.5', left < 0 ? 'bg-red-100 text-red-700' : left <= 30 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}>{left < 0 ? 'منتهي' : formatCount(left, 'day')}</span>
             <DeleteButton label="" onConfirm={() => papers.remove(p.id)} />
           </Card>) })}
       </div>
@@ -419,7 +420,7 @@ function useVehicleAlerts(vs, services, papers) {
     if (permission() !== 'granted') return
     for (const v of vs) {
       for (const t of tasksFor(v)) { const s = taskStatus(v, t, services); if (s.status === 'late') notifyOnce(NS, `${v.id}-${t.id}`, `${v.name}: ${t.label}`, 'موعدها حان أو تجاوزته') }
-      for (const p of papers.filter((x) => x.vehicleId === v.id)) { const l = paperLeft(p); if (l != null && l <= 7) notifyOnce(NS, `paper-${p.id}`, `${v.name}: ${PAPERS[v.type].find((x) => x.id === p.type)?.label}`, l < 0 ? 'منتهية' : `تنتهي بعد ${l} يوم`) }
+      for (const p of papers.filter((x) => x.vehicleId === v.id)) { const l = paperLeft(p); if (l != null && l <= 7) notifyOnce(NS, `paper-${p.id}`, `${v.name}: ${PAPERS[v.type].find((x) => x.id === p.type)?.label}`, l < 0 ? 'منتهية' : `تنتهي بعد ${formatCount(l, 'day', { oblique: true })}`) }
     }
   }, [vs, services, papers])
 }
@@ -433,7 +434,7 @@ export function VehiclesWidget() {
   const alerts = []
   for (const v of vs.items) {
     for (const t of tasksFor(v)) { const s = taskStatus(v, t, services.items); if (s.status === 'late' || s.status === 'soon') alerts.push({ v, text: `${t.label} — ${s.status === 'late' ? 'متأخر' : 'قريب'}`, late: s.status === 'late' }) }
-    for (const p of papers.items.filter((x) => x.vehicleId === v.id)) { const l = paperLeft(p); if (l != null && l <= 30) alerts.push({ v, text: `${PAPERS[v.type].find((x) => x.id === p.type)?.label} — ${l < 0 ? 'منتهي' : `${l} يوم`}`, late: l < 0 }) }
+    for (const p of papers.items.filter((x) => x.vehicleId === v.id)) { const l = paperLeft(p); if (l != null && l <= 30) alerts.push({ v, text: `${PAPERS[v.type].find((x) => x.id === p.type)?.label} — ${l < 0 ? 'منتهي' : formatCount(l, 'day')}`, late: l < 0 }) }
   }
   if (!alerts.length) return null
   return (

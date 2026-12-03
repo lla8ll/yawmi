@@ -5,6 +5,7 @@ import { Page, Card, Button, IconButton, Tabs, Empty, Sheet, Field, Input, Texta
 import { useCollection, useStore, saveBlob, compressImage, uid } from '../../core/storage.js'
 import { useNewParam } from '../../core/hooks.js'
 import { fmtShortDate, daysBetween, todayISO } from '../../core/format.js'
+import { formatCount } from '../../core/plural.js'
 
 export const SECTIONS = [
   { id: 'produce', label: 'خضار وفواكه', emoji: '🥬', words: ['طماطم', 'خيار', 'بصل', 'ثوم', 'بطاطس', 'خس', 'موز', 'تفاح', 'ليمون', 'برتقال', 'فلفل', 'جزر', 'بقدونس', 'كزبرة', 'نعناع', 'عنب', 'فراولة', 'باذنجان', 'كوسا'] },
@@ -81,7 +82,7 @@ function Pantry({ pantry, shopping, toast }) {
               <span className="text-2xl">📦</span>
               <div className="flex-1 min-w-0">
                 <p className="font-bold truncate">{i.name} <DemoBadge show={i.demo} /></p>
-                <p className="text-[11px] text-ink/50">{i.qty}{i.expiry && <> · ينتهي {fmtShortDate(i.expiry)} {left != null && <span className={cx('font-bold', left < 0 ? 'text-red-600' : left <= 3 ? 'text-ember-600' : 'text-ink/50')}>({left < 0 ? 'منتهي' : left === 0 ? 'اليوم' : `بعد ${left} يوم`})</span>}</>}</p>
+                <p className="text-[11px] text-ink/50">{i.qty}{i.expiry && <> · ينتهي {fmtShortDate(i.expiry)} {left != null && <span className={cx('font-bold', left < 0 ? 'text-red-600' : left <= 3 ? 'text-ember-600' : 'text-ink/50')}>({left < 0 ? 'منتهي' : left === 0 ? 'اليوم' : `بعد ${formatCount(left, 'day', { oblique: true })}`})</span>}</>}</p>
               </div>
               <IconButton label="أضف للمشتريات" onClick={() => { shopping.add({ name: i.name, qty: '', section: guessSection(i.name), done: false }); toast('أُضيف لقائمة المشتريات ✓') }}><ShoppingCart size={18} /></IconButton>
               <DeleteButton label="" onConfirm={() => pantry.remove(i.id)} />

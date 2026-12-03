@@ -3,6 +3,7 @@ import { useStore, useCollection } from '../../core/storage.js'
 import { todayISO } from '../../core/format.js'
 import { getPosition } from '../../core/geo.js'
 import { CITIES, DEFAULT_CITY, prayerTimes } from './prayer.js'
+import { formatCount } from '../../core/plural.js'
 
 export const NS = 'sakina'
 export const ACCENT = '#15803d'
@@ -107,7 +108,7 @@ export function planNow(loc, now, day, { tomorrowFast, khatmaLeft } = {}) {
   add('duha', 'صلاة الضحى', 'بعد ارتفاع الشمس إلى قبيل الظهر', new Date(t.sunrise.getTime() + min(15)), new Date(t.dhuhr.getTime() - min(10)), day.duha)
   add('masa', 'أذكار المساء', 'من حصن المسلم', t.asr, new Date(t.isha.getTime()), day.masa)
   if (tomorrowFast) add('niyya', `غدًا ${tomorrowFast}`, 'تسحّر وانوِ الصيام', t.maghrib, new Date(now.getTime() + min(24 * 60)), day.niyya)
-  if (khatmaLeft) add('wird', `وردك: ${khatmaLeft} صفحات`, 'من ختمتك الحالية', t.fajr, new Date(t.isha.getTime() + min(180)), day.wirdDone)
+  if (khatmaLeft) add('wird', `وردك: ${formatCount(khatmaLeft, 'page')}`, 'من ختمتك الحالية', t.fajr, new Date(t.isha.getTime() + min(180)), day.wirdDone)
   add('sleep', 'أذكار النوم', 'قبل أن تنام', t.isha, new Date(t.isha.getTime() + min(6 * 60)), day.sleep)
   const active = items.filter((i) => !i.done && i.from <= now && now < i.to)
   const upcoming = items.filter((i) => !i.done && i.from > now).sort((a, b) => a.from - b.from)

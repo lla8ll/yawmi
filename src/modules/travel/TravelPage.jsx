@@ -5,6 +5,7 @@ import { Page, Card, Button, IconButton, Tabs, Empty, Sheet, Field, Input, Selec
 import { useCollection, uid } from '../../core/storage.js'
 import { useNewParam } from '../../core/hooks.js'
 import { fmtDate, fmtShortDate, fmtMoney, todayISO, addDaysISO, daysBetween, toDate } from '../../core/format.js'
+import { formatCount } from '../../core/plural.js'
 
 export const CLIMATES = [
   { id: 'hot', label: 'حار', emoji: '☀️' }, { id: 'mild', label: 'معتدل', emoji: '⛅' },
@@ -67,10 +68,10 @@ export default function TravelPage() {
                   <span className="text-3xl">{c?.emoji}</span>
                   <div className="flex-1 min-w-0">
                     <p className="font-extrabold text-lg truncate">{t.destination} <DemoBadge show={t.demo} /></p>
-                    <p className="text-xs text-ink/60">{fmtShortDate(t.start)} ← {fmtShortDate(t.end)} · {daysBetween(t.start, t.end) + 1} أيام</p>
+                    <p className="text-xs text-ink/60">{fmtShortDate(t.start)} ← {fmtShortDate(t.end)} · {formatCount(daysBetween(t.start, t.end) + 1, 'day')}</p>
                   </div>
                   <span className={cx('text-xs font-bold rounded-full px-2 py-1', until > 0 ? 'bg-indigo-50 text-indigo-700' : until >= -daysBetween(t.start, t.end) ? 'bg-emerald-50 text-emerald-700' : 'bg-sand-100 text-ink/50')}>
-                    {until > 0 ? `بعد ${until} يوم` : until >= -daysBetween(t.start, t.end) ? 'جارية' : 'انتهت'}
+                    {until > 0 ? `بعد ${formatCount(until, 'day', { oblique: true })}` : until >= -daysBetween(t.start, t.end) ? 'جارية' : 'انتهت'}
                   </span>
                   <ChevronLeft size={18} className="text-ink/30" />
                 </div>
@@ -208,7 +209,7 @@ export function TravelWidget() {
         <span className="grid place-items-center size-11 rounded-xl bg-indigo-600 text-white"><Plane size={22} className="flip-rtl" /></span>
         <div className="flex-1 min-w-0">
           <p className="font-extrabold truncate">رحلتك إلى {next.destination}</p>
-          <p className="text-xs text-ink/60">{until > 0 ? `بعد ${until} يوم` : 'جارية الآن'} · الشنطة {pct}%</p>
+          <p className="text-xs text-ink/60">{until > 0 ? `بعد ${formatCount(until, 'day', { oblique: true })}` : 'جارية الآن'} · الشنطة {pct}%</p>
         </div>
         <ChevronLeft size={18} className="text-ink/30" />
       </Card>

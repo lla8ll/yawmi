@@ -9,6 +9,7 @@ import { formatHijri } from '../../core/hijri.js'
 import { downloadIcs } from '../../core/ics.js'
 import { useDocs, useMembers, DOC_TYPES, typeOf, IQAMA_TYPES, CYCLES, REMIND_OPTIONS, daysLeft, statusOf, inAlertWindow, noExpiry, renewDate, monthlyCost } from './store.js'
 import { enableNotifications, notificationPermission, notificationsSupported, checkAndNotify, docTitle, leftLabel } from './notify.js'
+import { formatCount, unitWord } from '../../core/plural.js'
 
 const ST = {
   expired: { label: 'منتهية', cls: 'bg-red-600 text-white', soft: 'bg-red-50 text-red-700' },
@@ -61,7 +62,7 @@ function DocSheet({ open, onClose, initial, members, onSave, defaultType }) {
       )}
       {!noExpiry(f) && (
         <Field label="نبّهني قبل" hint="تنبيه داخل التطبيق + إشعار (إن سمحت) + تنبيه في التقويم عند التصدير.">
-          <div className="flex gap-2 flex-wrap">{REMIND_OPTIONS.map((n) => <Chip key={n} type="button" active={f.remindDays.includes(n)} onClick={() => toggleRemind(n)}>{n === 1 ? 'يوم' : `${n} يوم`}</Chip>)}</div>
+          <div className="flex gap-2 flex-wrap">{REMIND_OPTIONS.map((n) => <Chip key={n} type="button" active={f.remindDays.includes(n)} onClick={() => toggleRemind(n)}>{formatCount(n, 'day')}</Chip>)}</div>
         </Field>
       )}
       <Field label="ملاحظات"><Textarea value={f.notes} onChange={(e) => set({ notes: e.target.value })} /></Field>
@@ -90,7 +91,7 @@ function DocCard({ d, member, onEdit, onRenew, onDelete }) {
       <div className="flex items-center gap-3">
         <div className={cx('shrink-0 w-16 rounded-xl text-center py-2', st.cls)}>
           {left == null ? <p className="text-xl font-extrabold">∞</p> : <p className="text-2xl font-extrabold leading-none tabular-nums">{Math.abs(left)}</p>}
-          <p className="text-[10px] mt-0.5">{left == null ? 'دائمة' : left < 0 ? 'يوم مضى' : 'يوم باقي'}</p>
+          <p className="text-[10px] mt-0.5 leading-tight break-words">{left == null ? 'دائمة' : <>{unitWord(left, 'day')}<br />{left < 0 ? 'منذ الانتهاء' : 'للانتهاء'}</>}</p>
         </div>
         <button className="flex-1 min-w-0 text-start" onClick={onEdit}>
           <p className="font-extrabold truncate">{t.emoji} {d.title || t.label} <DemoBadge show={d.demo} /></p>
@@ -121,7 +122,7 @@ function RenewSheet({ doc, onClose, onSave }) {
           const next = renewDate(doc, m)
           return (
             <button key={m} onClick={() => { onSave(next); onClose() }} className="rounded-2xl border border-sand-200 bg-white p-3 text-start active:scale-95">
-              <p className="font-extrabold">{m >= 12 && m % 12 === 0 ? `${m / 12} سنة` : `${m} أشهر`}</p>
+              <p className="font-extrabold">{m >= 12 && m % 12 === 0 ? formatCount(m / 12, 'year') : formatCount(m, 'month')}</p>
               <p className="text-[11px] text-ink/55">حتى {hijri ? formatHijri(next) : fmtDate(next, { day: 'numeric', month: 'short', year: 'numeric' })}</p>
             </button>
           )
@@ -163,11 +164,11 @@ export default function DocumentsPage() {
       {top && (
         <Card className={cx('p-4 mb-3 border-0 text-white', statusOf(top) === 'expired' ? 'bg-gradient-to-l from-red-700 to-red-600' : 'bg-gradient-to-l from-ember-600 to-ember-500')}>
           <div className="flex items-center gap-3">
-            <div className="text-center"><p className="text-4xl font-extrabold tabular-nums leading-none">{Math.abs(daysLeft(top))}</p><p className="text-[11px] opacity-90">{daysLeft(top) < 0 ? 'يوم منذ الانتهاء' : 'يوم متبقٍ'}</p></div>
+            <div className="text-center shrink-0 min-w-14"><p className="text-4xl font-extrabold tabular-nums leading-none">{Math.abs(daysLeft(top))}</p><p className="text-[11px] opacity-90 leading-tight">{unitWord(daysLeft(top), 'day')} {daysLeft(top) < 0 ? 'منذ الانتهاء' : 'للانتهاء'}</p></div>
             <div className="flex-1 min-w-0">
               <p className="font-extrabold truncate">{typeOf(top.type).emoji} {docTitle(top, memberOf(top.memberId))}</p>
               <p className="text-xs opacity-90">{formatHijri(top.expiry)} · {fmtDate(top.expiry, { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-              {alerts.length > 1 && <p className="text-xs opacity-90 mt-0.5">و{alerts.length - 1} تنبيهات أخرى</p>}
+              {alerts.length > 1 && <p className="text-xs opacity-90 mt-0.5">و{alerts.length - 1 === 1 ? 'تنبيه آخر' : alerts.length - 1 === 2 ? 'تنبيهان آخران' : alerts.length - 1 <= 10 ? `${alerts.length - 1} تنبيهات أخرى` : `${alerts.length - 1} تنبيهًا آخر`}</p>}
             </div>
             <Button size="sm" className="bg-white/20 hover:bg-white/30" onClick={() => setRenew(top)}>جدّدت</Button>
           </div>
@@ -229,14 +230,14 @@ export function DocumentsWidget() {
   const alerts = docs.items.filter(inAlertWindow).sort((a, b) => daysLeft(a) - daysLeft(b))
   if (!alerts.length) return null
   return (
-    <button className="w-full text-start" onClick={() => nav('/documents')}>
-      <Card className="p-3 border-red-100 bg-gradient-to-l from-red-50 to-white">
-        <p className="font-extrabold flex items-center gap-1.5 mb-1.5"><BellRing size={18} className="text-red-600" />تنبيهات الوثائق ({alerts.length})</p>
+    <button className="w-full min-w-0 text-start" onClick={() => nav('/documents')}>
+      <Card className="p-3 min-w-0 overflow-hidden border-red-100 bg-gradient-to-l from-red-50 to-white">
+        <p className="font-extrabold flex items-center gap-1.5 mb-1.5 min-w-0"><BellRing size={18} className="text-red-600 shrink-0" /><span className="min-w-0 truncate">تنبيهات الوثائق ({alerts.length})</span></p>
         {alerts.slice(0, 3).map((d) => (
-          <div key={d.id} className="flex items-center gap-2 py-1 text-sm">
-            <span className={cx('size-2 rounded-full', statusOf(d) === 'expired' ? 'bg-red-600' : 'bg-ember-500')} />
-            <span className="flex-1 truncate font-bold">{docTitle(d, members.items.find((m) => m.id === d.memberId))}</span>
-            <span className={cx('text-[11px] font-bold', statusOf(d) === 'expired' ? 'text-red-600' : 'text-ember-600')}>{leftLabel(daysLeft(d))}</span>
+          <div key={d.id} className="flex items-center gap-2 py-1 text-sm min-w-0">
+            <span className={cx('size-2 rounded-full shrink-0', statusOf(d) === 'expired' ? 'bg-red-600' : 'bg-ember-500')} />
+            <span className="flex-1 min-w-0 truncate font-bold">{docTitle(d, members.items.find((m) => m.id === d.memberId))}</span>
+            <span className={cx('text-[11px] font-bold shrink-0 max-w-[50%] text-end leading-tight', statusOf(d) === 'expired' ? 'text-red-600' : 'text-ember-600')}>{leftLabel(daysLeft(d))}</span>
           </div>
         ))}
       </Card>

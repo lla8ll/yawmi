@@ -13,6 +13,7 @@ import { prayerTimes, nextPrayer, fmtCountdown } from './prayer.js'
 import { fastingInfo, upcomingFasts, addDays, FAST_TYPES } from './fasting.js'
 import { ACCENT, NS, useSettings, useLocation, useNow, useDayLog, useCustomAdhkar, useKhatmas, useQada, useIbadat, planNow, isQuiet, khatmaToday, MUSHAF_PAGES } from './store.js'
 import MoreTab from './MoreTab.jsx'
+import { formatCount } from '../../core/plural.js'
 
 export const CATS = [
   { id: 'sabah', label: 'الصباح', src: 'sabah_masa', when: 'morning', log: 'sabah' },
@@ -174,7 +175,7 @@ function AdhkarTab({ initial }) {
           <button key={c.id} onClick={() => setCat(c.id)} className="text-start">
             <Card className="p-3 h-full active:scale-[.98] transition">
               <p className="font-extrabold">أذكار {c.label}</p>
-              <p className="text-xs text-ink/55">{adhkarOf(c.id, custom.items).length} ذكر{c.log && day[c.log] ? ' · ✓ أنجزتها اليوم' : ''}</p>
+              <p className="text-xs text-ink/55">{formatCount(adhkarOf(c.id, custom.items).length, 'dhikr')}{c.log && day[c.log] ? ' · ✓ أنجزتها اليوم' : ''}</p>
             </Card>
           </button>
         ))}
@@ -202,7 +203,7 @@ function FastingTab() {
   const days = Array.from({ length: mode === 'week' ? 7 : 30 }, (_, i) => fastingInfo(addDays(start, i)))
   const exportIcs = () => {
     const ev = upcomingFasts(today, 120).map((d) => ({ uid: `fast-${d.iso}`, allDay: true, start: d.iso, title: d.tags.map((t) => FAST_TYPES[t].label).join(' + '), description: `${d.hLabel} — ${d.tags.map((t) => FAST_TYPES[t].source).join(' | ')}`, alarmsMinutes: [240] }))
-    downloadIcs('yawmi-fasting', ev); setToast(`تم تصدير ${ev.length} يوم إلى التقويم (تذكير ٨ مساءً الليلة السابقة)`)
+    downloadIcs('yawmi-fasting', ev); setToast(`تم تصدير ${formatCount(ev.length, 'day', { oblique: true })} إلى التقويم (تذكير ٨ مساءً الليلة السابقة)`)
   }
   const WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
   return (
@@ -261,7 +262,7 @@ function WirdTab() {
             <div className="flex items-center justify-between"><p className="font-extrabold">{k.name}</p><DeleteButton label="" onConfirm={() => khatmas.remove(k.id)} /></div>
             <p className="text-sm text-ink/60">وقفت عند صفحة <b className="text-ink">{k.page || 0}</b> من {MUSHAF_PAGES} · {pct}%</p>
             <div className="h-2 rounded-full bg-sand-100 mt-2 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${pct}%`, background: ACCENT }} /></div>
-            {t.left ? <p className="text-sm mt-2">ورد اليوم: <b>{t.perDay}</b> صفحات · باقي {t.daysLeft} يوم</p> : <p className="text-sm mt-2 font-bold text-emerald-700">ختمت — تقبّل الله 🤍</p>}
+            {t.left ? <p className="text-sm mt-2">ورد اليوم: <b>{formatCount(t.perDay, 'page')}</b> · باقي {formatCount(t.daysLeft, 'day')}</p> : <p className="text-sm mt-2 font-bold text-emerald-700">ختمت — تقبّل الله 🤍</p>}
             <div className="flex gap-2 mt-3 flex-wrap">
               <Button size="sm" variant="outline" onClick={() => step(-1)}><Minus size={14} /></Button>
               <Button size="sm" variant="soft" onClick={() => step(1)}>+ صفحة</Button>

@@ -3,8 +3,9 @@ import { Settings, Download, Upload, FlaskConical, Trash2, Smartphone, KeyRound,
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../core/auth.jsx'
 import { SyncBadge } from '../account/AccountPage.jsx'
-import { Page, Card, Button, Field, Input, Toast, ComingSoon, ComingSoonCard, cx } from '../../components/ui.jsx'
-import { ShieldCheck, Languages, BellRing } from 'lucide-react'
+import { Page, Card, Button, Field, Input, Toast, ComingSoonCard, cx } from '../../components/ui.jsx'
+import { Languages, BellRing } from 'lucide-react'
+import EncryptedBackup from './EncryptedBackup.jsx'
 import { allModules, isEnabled, useModuleToggles, clearDemoData, seedDemoData } from '../../core/modules.js'
 import { exportBackup, importBackup, wipeAll, notifyAll, useStore, writeJSON } from '../../core/storage.js'
 import { recordingSupported, speechToTextSupported } from '../agenda/recorder.js'
@@ -77,10 +78,11 @@ export default function SettingsPage() {
         <Button variant="soft" className="w-full" onClick={() => { const n = clearDemoData(); notifyAll(); setToast(n ? `حُذف ${n} عنصر تجريبي ✓` : 'لا توجد بيانات تجريبية') }}><FlaskConical size={17} />مسح البيانات التجريبية</Button>
         <Button variant="outline" className="w-full" onClick={() => { writeJSON('core', 'seeded', {}); seedDemoData(); notifyAll(); setToast('أُعيدت البيانات التجريبية ✓') }}><FlaskConical size={17} />إعادة البيانات التجريبية</Button>
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" onClick={doExport}><Download size={17} />نسخة احتياطية</Button>
-          <Button variant="outline" onClick={() => fileRef.current?.click()}><Upload size={17} />استعادة</Button>
+          <Button variant="outline" onClick={doExport}><Download size={17} />تصدير JSON</Button>
+          <Button variant="outline" onClick={() => fileRef.current?.click()}><Upload size={17} />استعادة JSON</Button>
         </div>
-        <ComingSoon compact icon={ShieldCheck} title="نسخة احتياطية مشفّرة بكلمة مرور" />
+        <p className="text-[11px] text-ink/50 -mt-1">ملف JSON عادي غير مشفّر — بياناتك فيه نص صريح؛ الأفضل استخدام النسخة المشفّرة أدناه.</p>
+        <EncryptedBackup onToast={setToast} />
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) doImport(f); e.target.value = '' }} />
         <Button variant="danger" className="w-full" onClick={async () => { if (!wipeArmed) { setWipeArmed(true); setTimeout(() => setWipeArmed(false), 3000); return } await wipeAll(); writeJSON('core', 'seeded', Object.fromEntries(allModules.map((m) => [m.id, true]))); setWipeArmed(false); setToast('تم مسح كل البيانات') }}>
           <Trash2 size={17} />{wipeArmed ? 'اضغط مرة ثانية للتأكيد' : 'مسح كل البيانات'}
@@ -111,7 +113,7 @@ export default function SettingsPage() {
         <p>🔔 إشعارات الوثائق: <b>{typeof Notification !== 'undefined' ? 'مدعومة عند فتح التطبيق' : 'غير مدعومة هنا'}</b> — لا يوجد خادم Push، لذا التذكير المضمون عبر «تصدير للتقويم».</p>
         <p className="text-ink/60">يحتاج مفتاح API: إعادة صياغة السيرة بالذكاء الاصطناعي (YOUR_API_KEY_HERE في src/modules/cv/ai.js)، البحث عن أماكن (Google Places)، فك روابط Google المختصرة، إشعارات Push بخادم، تحويل العملات، الطقس الدقيق للشنطة.</p>
       </Card>
-      <p className="text-center text-xs text-ink/40 pb-4">يومي v1.1</p>
+      <p className="text-center text-xs text-ink/40 pb-4">يومي v{typeof __APP_VERSION__ === 'undefined' ? '' : __APP_VERSION__}</p>
       <Toast message={toast} onDone={() => setToast('')} />
     </Page>
   )

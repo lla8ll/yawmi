@@ -11,6 +11,7 @@ import { permission, askPermission, canNotify } from '../../core/notify.js'
 import { CITIES, qibla } from './prayer.js'
 import { addDays } from './fasting.js'
 import { ACCENT, NS, useSettings, useLocation, useRelatives, useSadaqat, useZakat, useIbadat, useGoals, useDayLog, RELATIONS, SADAQA_TYPES, ideaOfDay } from './store.js'
+import { formatCount } from '../../core/plural.js'
 
 const SECTIONS = [
   { id: 'rahim', label: 'صلة الرحم', icon: HeartHandshake },
@@ -37,7 +38,7 @@ function Rahim() {
           <Card key={r.id} className={cx('p-3 mb-2', late && 'border-ember-200')}>
             <div className="flex items-center gap-2">
               <div className="flex-1"><p className="font-extrabold">{r.name} <span className="text-xs text-ink/50">· {r.relation}</span></p>
-                <p className={cx('text-xs', late ? 'text-ember-600 font-bold' : 'text-ink/55')}>{r.since == null ? 'لم تسجّل تواصلًا بعد' : `آخر تواصل منذ ${r.since} يوم`} · كل {r.everyDays} يوم</p></div>
+                <p className={cx('text-xs', late ? 'text-ember-600 font-bold' : 'text-ink/55')}>{r.since == null ? 'لم تسجّل تواصلًا بعد' : `آخر تواصل منذ ${formatCount(r.since, 'day', { oblique: true })}`} · كل {formatCount(r.everyDays, 'day', { oblique: true })}</p></div>
               {r.phone && <a href={`tel:${r.phone}`} aria-label="اتصال" className="grid place-items-center size-9 rounded-full bg-sand-100"><Phone size={16} /></a>}
               {r.phone && <a href={wa(r.phone)} target="_blank" rel="noreferrer" aria-label="واتساب" className="grid place-items-center size-9 rounded-full bg-emerald-50 text-emerald-700"><MessageCircle size={16} /></a>}
               <Button size="sm" style={{ background: ACCENT }} onClick={() => rel.update(r.id, { last: todayISO() })}>تواصلت</Button>
@@ -93,7 +94,7 @@ function Zakat() {
       <Card className="p-3 mb-3">
         <p className="font-extrabold mb-2">موعد الحول</p>
         <DualDateInput value={z.hawlDate || todayISO()} onChange={(v) => setZ({ ...z, hawlDate: v })} calendar={cal} onCalendarChange={setCal} />
-        {left != null && <p className="text-sm mt-2">{left >= 0 ? `باقي ${left} يوم على الحول (${formatHijri(z.hawlDate)})` : `مضى الحول منذ ${-left} يوم`}</p>}
+        {left != null && <p className="text-sm mt-2">{left >= 0 ? `باقي ${formatCount(left, 'day')} على الحول (${formatHijri(z.hawlDate)})` : `مضى الحول منذ ${formatCount(-left, 'day', { oblique: true })}`}</p>}
         {z.hawlDate && <Button size="sm" variant="soft" className="mt-2" onClick={() => downloadIcs('yawmi-zakat', [{ uid: `zakat-${z.hawlDate}`, allDay: true, start: z.hawlDate, title: 'موعد حول الزكاة', description: formatHijri(z.hawlDate), alarmsMinutes: [7 * 1440 - 540, 1440 - 540] }])}><CalendarPlus size={15} />أضف تذكيرًا للتقويم</Button>}
       </Card>
       <div className="grid grid-cols-2 gap-x-2">
@@ -188,7 +189,7 @@ function Harvest() {
         <p className="text-sm text-ink/55">أسبوعك</p><p className="text-4xl font-extrabold" style={{ color: ACCENT }} data-testid="harvest-score">{score}٪</p>
         <div className="flex justify-center gap-1.5 mt-2">{days.map((d, i) => <span key={d} className={cx('size-7 rounded-full grid place-items-center text-[11px] font-bold', (L[i].sabah || L[i].masa || L[i].wird || L[i].fasted) ? 'text-white' : 'bg-sand-100 text-ink/40')} style={(L[i].sabah || L[i].masa || L[i].wird || L[i].fasted) ? { background: ACCENT } : undefined}>{WD[new Date(`${d}T12:00`).getDay()]}</span>)}</div>
       </Card>
-      {[['صمت', `${fasted} أيام`], ['قرأت', `${pages} صفحة`], ['أذكار الصباح والمساء', `${adhkar} مرة`], ['صدقات', `${sadaqat}`], ['تواصلت مع', `${contacted} من قرابتك`]].map(([a, b]) => <div key={a} className="flex justify-between py-2 border-b border-sand-100 text-sm"><span>{a}</span><b>{b}</b></div>)}
+      {[['صمت', formatCount(fasted, 'day')], ['قرأت', formatCount(pages, 'page')], ['أذكار الصباح والمساء', formatCount(adhkar, 'time')], ['صدقات', `${sadaqat}`], ['تواصلت مع', `${contacted} من قرابتك`]].map(([a, b]) => <div key={a} className="flex justify-between py-2 border-b border-sand-100 text-sm"><span>{a}</span><b>{b}</b></div>)}
       <p className="font-extrabold mt-4 mb-2">هدف الأسبوع القادم</p>
       {GOALS.map((g) => <label key={g} className="flex items-center gap-2 py-1.5 text-sm"><Checkbox checked={goals.includes(g)} onChange={(v) => setGoals(v ? [...goals, g] : goals.filter((x) => x !== g))} label={g} />{g}</label>)}
     </div>
