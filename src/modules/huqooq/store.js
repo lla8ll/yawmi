@@ -15,10 +15,11 @@ export const KINDS = [
 ]
 export const kindOf = (id) => KINDS.find((k) => k.id === id) || KINDS[0]
 
-// أسعار تقريبية مقابل الريال — يعدّلها المستخدم (لا يوجد جلب أسعار حيّة)
+// أسعار تقريبية مقابل الريال — يعدّلها المستخدم يدويًا، ويمكنه تحديثها من مصدر مفتوح (انظر fx.js)
 export const DEFAULT_RATES = { SAR: 1, AED: 1.02, KWD: 12.2, BHD: 9.95, QAR: 1.03, OMR: 9.74, JOD: 5.29, EGP: 0.077, USD: 3.75, EUR: 4.05 }
 export const CUR_LABEL = { SAR: 'ريال', AED: 'درهم', KWD: 'دينار كويتي', BHD: 'دينار بحريني', QAR: 'ريال قطري', OMR: 'ريال عماني', JOD: 'دينار أردني', EGP: 'جنيه', USD: 'دولار', EUR: 'يورو' }
 
+export const useRatesMeta = () => useStore(NS, 'ratesMeta', { fetchedAt: null, sourceUpdatedAt: null, auto: false })
 export const usePeople = () => useCollection(NS, 'people', [])
 export const useEntries = () => useCollection(NS, 'entries', [])
 export const useOccasions = () => useCollection(NS, 'occasions', [])
