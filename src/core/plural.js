@@ -13,6 +13,10 @@ const UNITS = {
   time:   { one: 'مرة واحدة',  two: 'مرتان',   twoObl: 'مرتين',   few: 'مرات',   many: 'مرة',    singular: 'مرة' },
   record: { one: 'سجل واحد',   two: 'سجلان',   twoObl: 'سجلين',   few: 'سجلات',  many: 'سجلًّا', singular: 'سجل' },
   file:   { one: 'ملف واحد',   two: 'ملفان',   twoObl: 'ملفين',   few: 'ملفات',  many: 'ملفًّا', singular: 'ملف' },
+  contact: { one: 'جهة اتصال واحدة', two: 'جهتا اتصال', twoObl: 'جهتي اتصال', few: 'جهات اتصال', many: 'جهة اتصال', singular: 'جهة اتصال' },
+  night:  { one: 'ليلة واحدة', two: 'ليلتان',  twoObl: 'ليلتين',  few: 'ليالٍ',  many: 'ليلة',   singular: 'ليلة' },
+  rakah:  { one: 'ركعة واحدة', two: 'ركعتان',  twoObl: 'ركعتين',  few: 'ركعات',  many: 'ركعة',   singular: 'ركعة' },
+  step:   { one: 'خطوة واحدة', two: 'خطوتان',  twoObl: 'خطوتين',  few: 'خطوات',  many: 'خطوة',   singular: 'خطوة' },
   dhikr:  { one: 'ذكر واحد',   two: 'ذكران',   twoObl: 'ذكرين',   few: 'أذكار',  many: 'ذكرًا',  singular: 'ذكر' },
 }
 
@@ -43,7 +47,7 @@ export function unitWord(n, unit, { oblique = false } = {}) {
 /**
  * العدد مع المعدود بصيغته الصحيحة.
  * @param {number} n العدد (يُؤخذ مطلقه)
- * @param {'day'|'hour'|'minute'|'week'|'month'|'year'|'page'|'time'|'dhikr'|'record'|'file'} unit
+ * @param {'day'|'hour'|'minute'|'week'|'month'|'year'|'page'|'time'|'dhikr'|'record'|'file'|'contact'|'night'|'rakah'|'step'} unit
  * @param {{oblique?: boolean}} [opts] oblique = حالة الجر/النصب (بعد «منذ» و«بعد» و«كل»…): «يومين» بدل «يومان»
  */
 export function formatCount(n, unit, { oblique = false } = {}) {
