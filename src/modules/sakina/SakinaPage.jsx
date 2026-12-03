@@ -14,6 +14,7 @@ import { fastingInfo, upcomingFasts, addDays, FAST_TYPES } from './fasting.js'
 import { ACCENT, NS, useSettings, useLocation, useNow, useDayLog, useCustomAdhkar, useKhatmas, useQada, useIbadat, planNow, isQuiet, khatmaToday, MUSHAF_PAGES } from './store.js'
 import MoreTab from './MoreTab.jsx'
 import RamadanPanel from './RamadanPanel.jsx'
+import { useQiyamReminder } from './QiyamSection.jsx'
 import { DhikrFileImport, DictatedTextarea } from './DhikrImport.jsx'
 import { formatCount } from '../../core/plural.js'
 
@@ -35,6 +36,7 @@ const nightNow = (loc, now) => { const t = Object.fromEntries(prayerTimes(loc, n
 
 /** تنبيهات هادئة: حد أقصى يومي، ولا شيء وقت النوم أو الدوام */
 export function useSakinaReminders() {
+  useQiyamReminder()
   const [s] = useSettings()
   const loc = useLocation()
   const now = useNow(60000)

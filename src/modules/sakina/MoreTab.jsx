@@ -13,12 +13,14 @@ import { addDays } from './fasting.js'
 import { ACCENT, NS, useSettings, useLocation, useRelatives, useSadaqat, useZakat, useIbadat, useGoals, useDayLog, RELATIONS, SADAQA_TYPES, ideaOfDay } from './store.js'
 import { formatCount } from '../../core/plural.js'
 import ContactsImport from './ContactsImport.jsx'
+import QiyamSection from './QiyamSection.jsx'
 
 const SECTIONS = [
   { id: 'rahim', label: 'صلة الرحم', icon: HeartHandshake },
   { id: 'sadaqa', label: 'الصدقة', icon: HandCoins },
   { id: 'zakat', label: 'الزكاة', icon: Coins },
   { id: 'qibla', label: 'اتجاه القبلة', icon: Compass },
+  { id: 'qiyam', label: 'قيام الليل', icon: MoonSoon },
   { id: 'ibadat', label: 'عباداتي الخاصة', icon: EyeOff },
   { id: 'harvest', label: 'حصاد الأسبوع', icon: BarChart3 },
   { id: 'settings', label: 'إعدادات القسم', icon: Settings2 },
@@ -232,7 +234,7 @@ function SettingsSec() {
   )
 }
 
-const COMPS = { rahim: Rahim, sadaqa: Sadaqa, zakat: Zakat, qibla: Qibla, ibadat: Ibadat, harvest: Harvest, settings: SettingsSec }
+const COMPS = { rahim: Rahim, sadaqa: Sadaqa, zakat: Zakat, qibla: Qibla, qiyam: QiyamSection, ibadat: Ibadat, harvest: Harvest, settings: SettingsSec }
 export default function MoreTab() {
   const [open, setOpen] = useState(null)
   const sec = SECTIONS.find((x) => x.id === open)
@@ -246,7 +248,6 @@ export default function MoreTab() {
       </div>
       <ComingSoonCard className="mt-4" items={[
         { icon: GraduationCap, title: 'أدلة فقهية مصوّرة (صفة الصلاة والوضوء…)' },
-        { icon: MoonSoon, title: 'قيام الليل — تذكير ومتابعة' },
         { icon: Flower2, title: 'قسم خاص بالنساء' },
         { icon: Users, title: 'تحدّي العائلة بالكود' },
         { icon: Activity, title: 'الصحة: النوم والخطوات والوزن' },

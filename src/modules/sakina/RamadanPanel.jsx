@@ -5,12 +5,12 @@ import { fmtDate, fmtTime, todayISO } from '../../core/format.js'
 import { downloadIcs } from '../../core/ics.js'
 import { useStore } from '../../core/storage.js'
 import { formatCount } from '../../core/plural.js'
-import { prayerTimes, fmtCountdown } from './prayer.js'
+import { fajrMaghrib, fmtCountdown } from './prayer.js'
 import { addDays } from './fasting.js'
 import { ACCENT, NS, useLocation, useNow } from './store.js'
 import { ramadanStatus, tonightNumber, lastTenNights, ramadanStats, ramadanIcsEvents, EMPTY_YEAR, TARAWIH_PRESETS } from './ramadan.js'
 
-const timesOn = (loc, iso) => { const t = prayerTimes(loc, new Date(`${iso}T12:00:00`)); return { fajr: t.find((p) => p.id === 'fajr').time, maghrib: t.find((p) => p.id === 'maghrib').time } }
+const timesOn = fajrMaghrib
 
 export function useRamadanData(year) {
   const [all, setAll] = useStore(NS, 'ramadan', {})
