@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Scale, Plus, ArrowDownLeft, ArrowUpRight, Search, CalendarPlus, Share2, Mic, Gift, BookUser, LayoutDashboard, ScrollText, Check, Package, Wallet, BellRing } from 'lucide-react'
 import { Page, Card, Button, Tabs, Chip, Sheet, Field, Input, Textarea, Select, Empty, DeleteButton, DemoBadge, Toast, PhotoPicker, BlobImage, ComingSoon, cx } from '../../components/ui.jsx'
-import { ScanText, Link2, RefreshCw } from 'lucide-react'
+import { ScanText, Link2 } from 'lucide-react'
 import { useNewParam } from '../../core/hooks.js'
 import { fmtDate, fmtMoney, todayISO, addDaysISO } from '../../core/format.js'
 import { downloadIcs } from '../../core/ics.js'
@@ -11,6 +11,7 @@ import { permission, askPermission, notifyOnce, canNotify } from '../../core/not
 import { speechToTextSupported } from '../agenda/recorder.js'
 import { ACCENT, NS, KINDS, kindOf, CUR_LABEL, usePeople, useEntries, useOccasions, useRates, paidOf, remainingOf, schedule, nextDue, isOverdue, isOpen, netByCurrency, toSAR, monthBudget, FILTERS, dueLabel } from './store.js'
 import WillTab from './WillTab.jsx'
+import RatesPanel, { useAutoRates } from './RatesPanel.jsx'
 
 const money = (v, c = 'SAR') => fmtMoney(Math.abs(v), c)
 const netLine = (by) => Object.entries(by).filter(([, v]) => Math.abs(v) > 0.001).map(([c, v]) => `${v >= 0 ? '+' : '−'}${money(v, c)}`).join(' · ') || '٠'
@@ -183,7 +184,7 @@ function EntryRow({ e, person, onClick }) {
   )
 }
 
-function Summary({ entries, people, rates, setRates, openEntry, onNew }) {
+function Summary({ entries, people, rates, openEntry, onNew }) {
   const open = entries.filter(isOpen)
   const lend = netByCurrency(open.filter((e) => e.dir === 'lend'))
   const borrow = netByCurrency(open.filter((e) => e.dir === 'borrow'))
@@ -200,7 +201,7 @@ function Summary({ entries, people, rates, setRates, openEntry, onNew }) {
           <div className="rounded-xl bg-white/10 p-2"><p className="text-white/70 text-xs">لي</p><p className="font-bold">{netLine(lend)}</p></div>
           <div className="rounded-xl bg-white/10 p-2"><p className="text-white/70 text-xs">عليّ</p><p className="font-bold">{netLine(borrow)}</p></div>
         </div>
-        <button className="text-[11px] text-white/70 underline mt-2" onClick={() => setROpen(true)}>أسعار الصرف (تقديرية — عدّلها)</button>
+        <button className="text-[11px] text-white/70 underline mt-2" onClick={() => setROpen(true)}>أسعار الصرف (حدّثها أو عدّلها)</button>
       </Card>
       <div className="grid grid-cols-2 gap-2">
         <Button style={{ background: '#047857' }} onClick={() => onNew('lend')}><ArrowDownLeft size={17} />لي عند أحد</Button>
@@ -211,9 +212,7 @@ function Summary({ entries, people, rates, setRates, openEntry, onNew }) {
       {!upcoming.length && <p className="text-sm text-ink/55">لا مواعيد.</p>}
       {upcoming.map(({ e }) => <EntryRow key={e.id} e={e} person={people.find((p) => p.id === e.personId)} onClick={() => openEntry(e)} />)}
       <Sheet open={rOpen} onClose={() => setROpen(false)} title="أسعار الصرف مقابل الريال">
-        <ComingSoon compact className="mb-3" icon={RefreshCw} title="أسعار الصرف المباشرة (تحديث تلقائي)" />
-        <p className="text-xs text-ink/55 mb-2">حاليًا قيم تقريبية تحددها أنت.</p>
-        {Object.keys(CUR_LABEL).filter((c) => c !== 'SAR').map((c) => <Field key={c} label={`١ ${CUR_LABEL[c]} =`}><Input type="number" step="0.001" value={rates[c]} onChange={(ev) => setRates({ ...rates, [c]: +ev.target.value })} /></Field>)}
+        <RatesPanel />
       </Sheet>
     </div>
   )
@@ -277,7 +276,8 @@ export default function HuqooqPage({ module }) {
   const tab = params.get('tab') || 'summary'
   const entries = useEntries()
   const people = usePeople()
-  const [rates, setRates] = useRates()
+  const [rates] = useRates()
+  useAutoRates()
   const [newOpen, setNewOpen] = useNewParam()
   const [preset, setPreset] = useState(null)
   const [detail, setDetail] = useState(null)
@@ -296,7 +296,7 @@ export default function HuqooqPage({ module }) {
         { id: 'summary', label: 'الملخص', icon: LayoutDashboard }, { id: 'ledger', label: 'الدفتر', icon: BookUser, count: entries.items.filter(isOpen).length },
         { id: 'occasions', label: 'المناسبات', icon: Gift }, { id: 'will', label: 'الوصية', icon: ScrollText },
       ]} />
-      {tab === 'summary' && <Summary entries={entries.items} people={people.items} rates={rates} setRates={setRates} openEntry={setDetail} onNew={onNew} />}
+      {tab === 'summary' && <Summary entries={entries.items} people={people.items} rates={rates} openEntry={setDetail} onNew={onNew} />}
       {tab === 'ledger' && <Ledger entries={entries.items} people={people.items} rates={rates} openEntry={setDetail} openPerson={setPerson} />}
       {tab === 'occasions' && <Occasions />}
       {tab === 'will' && <WillTab entries={entries.items} rates={rates} />}

@@ -54,13 +54,16 @@ export function IconButton({ label, className, children, ...p }) {
   return <button aria-label={label} title={label} className={cx('grid place-items-center size-9 rounded-full hover:bg-sand-200 active:scale-95 text-ink/80', className)} {...p}>{children}</button>
 }
 
+const sheetStack = [] // Esc يغلق النافذة العليا فقط حين تتداخل النوافذ
 export function Sheet({ open, onClose, title, children, footer }) {
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => e.key === 'Escape' && onClose?.()
+    const id = {}
+    sheetStack.push(id)
+    const onKey = (e) => e.key === 'Escape' && sheetStack[sheetStack.length - 1] === id && onClose?.()
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+    return () => { window.removeEventListener('keydown', onKey); sheetStack.splice(sheetStack.indexOf(id), 1); document.body.style.overflow = sheetStack.length ? 'hidden' : '' }
   }, [open, onClose])
   if (!open) return null
   return (

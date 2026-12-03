@@ -12,12 +12,17 @@ import { CITIES, qibla } from './prayer.js'
 import { addDays } from './fasting.js'
 import { ACCENT, NS, useSettings, useLocation, useRelatives, useSadaqat, useZakat, useIbadat, useGoals, useDayLog, RELATIONS, SADAQA_TYPES, ideaOfDay } from './store.js'
 import { formatCount } from '../../core/plural.js'
+import ContactsImport from './ContactsImport.jsx'
+import QiyamSection from './QiyamSection.jsx'
+import HealthSection from './HealthSection.jsx'
 
 const SECTIONS = [
   { id: 'rahim', label: 'صلة الرحم', icon: HeartHandshake },
   { id: 'sadaqa', label: 'الصدقة', icon: HandCoins },
   { id: 'zakat', label: 'الزكاة', icon: Coins },
   { id: 'qibla', label: 'اتجاه القبلة', icon: Compass },
+  { id: 'qiyam', label: 'قيام الليل', icon: MoonSoon },
+  { id: 'health', label: 'صحتي', icon: Activity },
   { id: 'ibadat', label: 'عباداتي الخاصة', icon: EyeOff },
   { id: 'harvest', label: 'حصاد الأسبوع', icon: BarChart3 },
   { id: 'settings', label: 'إعدادات القسم', icon: Settings2 },
@@ -26,6 +31,8 @@ const SECTIONS = [
 function Rahim() {
   const rel = useRelatives()
   const [open, setOpen] = useState(false)
+  const [imp, setImp] = useState(false)
+  const [toast, setToast] = useState('')
   const [f, setF] = useState({ name: '', relation: RELATIONS[0], phone: '', everyDays: 7 })
   const sorted = [...rel.items].map((r) => ({ ...r, since: r.last ? daysBetween(r.last, todayISO()) : null })).sort((a, b) => ((b.since ?? 999) - b.everyDays) - ((a.since ?? 999) - a.everyDays))
   const wa = (p) => `https://wa.me/${(p || '').replace(/\D/g, '').replace(/^0/, '966')}`
@@ -48,7 +55,9 @@ function Rahim() {
         )
       })}
       <Button variant="soft" className="w-full" onClick={() => setOpen(true)}><Plus size={16} />قريب</Button>
-      <ComingSoon className="mt-2" icon={Contact} title="استيراد الأقارب من جهات الاتصال" />
+      <Button variant="ghost" className="w-full mt-1" onClick={() => setImp(true)} data-testid="contacts-import-open"><Contact size={16} />استيراد من جهات الاتصال</Button>
+      <ContactsImport open={imp} onClose={() => setImp(false)} existing={rel.items} onImport={(list) => { list.forEach((c) => rel.add(c)); setToast(`أُضيف ${formatCount(list.length, 'contact')} إلى صلة الرحم`) }} />
+      <Toast message={toast} onDone={() => setToast('')} />
       <Sheet open={open} onClose={() => setOpen(false)} title="إضافة قريب" footer={<Button className="w-full" disabled={!f.name.trim()} onClick={() => { rel.add({ ...f, name: f.name.trim(), everyDays: +f.everyDays || 7, last: null }); setOpen(false); setF({ ...f, name: '', phone: '' }) }}>حفظ</Button>}>
         <Field label="القرابة"><div className="flex gap-1.5 flex-wrap">{RELATIONS.map((r) => <Chip key={r} active={f.relation === r} onClick={() => setF({ ...f, relation: r })}>{r}</Chip>)}</div></Field>
         <Field label="الاسم"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
@@ -227,7 +236,7 @@ function SettingsSec() {
   )
 }
 
-const COMPS = { rahim: Rahim, sadaqa: Sadaqa, zakat: Zakat, qibla: Qibla, ibadat: Ibadat, harvest: Harvest, settings: SettingsSec }
+const COMPS = { rahim: Rahim, sadaqa: Sadaqa, zakat: Zakat, qibla: Qibla, qiyam: QiyamSection, health: HealthSection, ibadat: Ibadat, harvest: Harvest, settings: SettingsSec }
 export default function MoreTab() {
   const [open, setOpen] = useState(null)
   const sec = SECTIONS.find((x) => x.id === open)
@@ -241,10 +250,8 @@ export default function MoreTab() {
       </div>
       <ComingSoonCard className="mt-4" items={[
         { icon: GraduationCap, title: 'أدلة فقهية مصوّرة (صفة الصلاة والوضوء…)' },
-        { icon: MoonSoon, title: 'قيام الليل — تذكير ومتابعة' },
         { icon: Flower2, title: 'قسم خاص بالنساء' },
         { icon: Users, title: 'تحدّي العائلة بالكود' },
-        { icon: Activity, title: 'الصحة: النوم والخطوات والوزن' },
       ]} />
       <Sheet open={!!open} onClose={() => setOpen(null)} title={sec?.label}>{C && <C />}</Sheet>
     </div>

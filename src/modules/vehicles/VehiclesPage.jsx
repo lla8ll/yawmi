@@ -13,6 +13,7 @@ import { permission, askPermission, notifyOnce, canNotify } from '../../core/not
 import { useRecorder, recordingSupported, fmtDur } from '../agenda/recorder.js'
 import { ACCENT, NS, TYPES, typeOf, PAPERS, tasksFor, taskStatus, fuelStats, monthlySpend, chargeStats, useVehicles, useServices, useFuel, useCharges, useTrips, usePapers, useVNotes } from './store.js'
 import { formatCount } from '../../core/plural.js'
+import DashboardGuide from './DashboardGuide.jsx'
 
 const km = (n) => `${Math.round(n).toLocaleString('en-US')} كم`
 const ST = { late: { label: 'متأخر', cls: 'bg-red-100 text-red-700', bar: '#dc2626' }, soon: { label: 'قريب', cls: 'bg-amber-100 text-amber-700', bar: '#f59e0b' }, ok: { label: 'جيد', cls: 'bg-emerald-100 text-emerald-700', bar: '#059669' } }
@@ -198,6 +199,7 @@ function Overview({ v, vs, services, papers, go, setOdo }) {
   const urgent = tasks.map((t) => ({ t, s: taskStatus(v, t, services.items) })).filter((x) => x.s.status === 'late' || x.s.status === 'soon')
   const soonPapers = papers.items.filter((p) => p.vehicleId === v.id && paperLeft(p) != null && paperLeft(p) <= 30)
   const [trip, setTrip] = useState(false)
+  const [guide, setGuide] = useState(false)
   const [t, setT] = useState({ purpose: '', startOdo: '', endOdo: '' })
   return (
     <div className="space-y-3">
@@ -229,8 +231,10 @@ function Overview({ v, vs, services, papers, go, setOdo }) {
         <a href={`https://www.google.com/maps/search/${encodeURIComponent(ev ? 'صيانة سكوتر' : v.type === 'moto' ? 'ورشة دراجات نارية' : 'ورشة سيارات')}`} target="_blank" rel="noreferrer"><Button variant="soft" className="w-full"><MapPin size={16} />أقرب ورشة</Button></a>
         {!ev && <a href="https://www.google.com/maps/search/%D9%85%D8%AD%D8%B7%D8%A9+%D8%A8%D9%86%D8%B2%D9%8A%D9%86" target="_blank" rel="noreferrer"><Button variant="soft" className="w-full"><Fuel size={16} />أقرب محطة</Button></a>}
       </div>
+      {!ev && <Button variant="soft" className="w-full" onClick={() => setGuide(true)} data-testid="dash-guide-open"><Siren size={17} />دليل لمبات الطبلون وأكواد الأعطال</Button>}
+      {!ev && <DashboardGuide open={guide} onClose={() => setGuide(false)} type={v.type} />}
       <ComingSoonCard items={[
-        ...(ev ? [{ icon: Siren, title: 'رموز أعطال السكوتر ومعانيها' }] : [{ icon: Siren, title: 'دليل لمبات الطبلون وأكواد الأعطال' }]),
+        ...(ev ? [{ icon: Siren, title: 'رموز أعطال السكوتر ومعانيها' }] : []),
         { icon: ScanText, title: 'قراءة العداد والفواتير من الصور بالذكاء الاصطناعي' },
       ]} />
       <Sheet open={trip} onClose={() => setTrip(false)} title="رحلة" footer={<Button className="w-full" style={{ background: ACCENT }} disabled={!(+t.endOdo > +(t.startOdo || v.odometer || 0))} onClick={() => { const s = +t.startOdo || v.odometer || 0; trips.add({ vehicleId: v.id, date: todayISO(), purpose: t.purpose, startOdo: s, endOdo: +t.endOdo }); if (+t.endOdo > (v.odometer || 0)) vs.update(v.id, { odometer: +t.endOdo }); setTrip(false); setT({ purpose: '', startOdo: '', endOdo: '' }) }}>حفظ</Button>}>

@@ -51,3 +51,9 @@ export const fmtCountdown = (ms) => {
   const h = Math.floor(m / 60)
   return h ? `${h} س ${m % 60} د` : `${m} د`
 }
+
+/** فجر ومغرب تاريخ معيّن 'YYYY-MM-DD' (لحساب الإمساك/الإفطار والثلث الأخير) */
+export function fajrMaghrib(loc, iso) {
+  const t = prayerTimes(loc, new Date(`${iso}T12:00:00`))
+  return { fajr: t.find((p) => p.id === 'fajr').time, maghrib: t.find((p) => p.id === 'maghrib').time }
+}
